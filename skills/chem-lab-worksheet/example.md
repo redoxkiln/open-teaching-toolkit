@@ -1,10 +1,13 @@
 # Worked example (invented lab)
 
-Loaded by `chem-lab-worksheet` as a model of the finished standard. The lab, the product, the data
-and the house rules below are all invented for illustration. Don't reuse them for another lab.
+For teachers. Personal project. Not affiliated with or endorsed by any school.
 
-Lines in square brackets such as `[Answer space: 4 lined rows]` stand for the blank space the
-finished printable worksheet would have.
+An optional example of what the `chem-lab-worksheet` skill makes. The skill works without it. The
+lab, the product, the data and the house rules below are all invented for illustration. Don't
+reuse them for another lab.
+
+Lines in square brackets such as `[Answer space: 3 lined rows]` stand for the blank space the
+finished worksheet would have.
 
 ---
 
@@ -77,7 +80,7 @@ of carbon dioxide released when it reacts with hydrochloric acid.
 | Mass of garden-lime product (g) | | |
 | Final mass of flask + contents after reaction (g) | | |
 
-[Each row at least 1 cm tall, table full page width.]
+[Rows tall enough for normal handwriting, table full page width.]
 
 **Data Table 2. Observations**
 
@@ -92,22 +95,22 @@ Use Trial 1. Show your work.
 
 1. Mass of carbon dioxide released
 
-   [Boxed work area, 5 cm tall]
+   [Work box, about 6 lines tall]
    Answer: __________ (unit: ____)
 
 2. Moles of carbon dioxide released
 
-   [Boxed work area, 5 cm tall]
+   [Work box, about 6 lines tall]
    Answer: __________ (unit: ____)
 
 3. Mass of calcium carbonate in the sample
 
-   [Boxed work area, 5 cm tall]
+   [Work box, about 6 lines tall]
    Answer: __________ (unit: ____)
 
 4. Percent by mass of calcium carbonate in the product
 
-   [Boxed work area, 5 cm tall]
+   [Work box, about 6 lines tall]
    Answer: __________ %
 
 ## Lab questions
@@ -126,7 +129,7 @@ Use Trial 1. Show your work.
 3. The product's label says it is **85.0%** calcium carbonate by mass. Calculate the percent error
    of your Trial 1 result compared with the label.
 
-   [Boxed work area, 5 cm tall]
+   [Work box, about 6 lines tall]
    Answer: __________ %
 
 **Error analysis.** For each event, fill in each row with **too high**, **too low** or
@@ -165,9 +168,20 @@ Reason: [Answer space: 2 lined rows]
 
 ---
 
-## Part 2. Teacher scoring guide (separate file)
+## Part 2. Teacher guide (separate file)
 
-### House rules
+### Teacher notes
+
+- **Prep.** For 1 L of 1.0 M HCl, add about 83 mL of concentrated (12 M) HCl to about 500 mL of
+  water in a fume hood, then dilute to 1 L. Always add acid to water. Each trial uses 25 mL.
+- **Samples.** Mix your own "garden lime" from calcium carbonate and washed sand at a known
+  percent, so you know the right answer. Label it with that percent for question 3.
+- **Safety traps.** The cotton ball must sit loosely. Never stopper the flask: the gas has to
+  escape. Have sodium bicarbonate on hand for acid spills.
+- **Check against your own rules.** Confirm the disposal routes with your SDSs and chemical
+  hygiene plan.
+
+### Scoring guide: house rules
 
 All values here are placeholders. Replace each `[deduction]` with your department's rule.
 
