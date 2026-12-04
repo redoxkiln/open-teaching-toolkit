@@ -16,4 +16,8 @@ materials, and nothing here is meant to be handed to students.
 | `review/student-red-team.md` | A review that reads the toolkit as a student would, to catch anything that gives students an edge |
 | `tools/` | The script that runs the privacy check |
 
+## Related tool
+
+[Student Privacy Redactor](https://github.com/redoxkiln/student-privacy-redactor): a one-file tool for teachers that replaces student names and other personal details with labels like [Student 1] before text is pasted into an AI tool. It runs in your browser with no internet connection, so nothing leaves your computer.
+
 All examples, labs, data and student work in this toolkit are invented.
