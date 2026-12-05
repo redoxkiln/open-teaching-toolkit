@@ -17,9 +17,9 @@ Every method carries one of three marks:
 | Method | Mark | What it will cover |
 |---|---|---|
 | Lab worksheet design standard | Safe (built first) | A standard for lab worksheets that are less wordy, well spaced and easy to grade. Delivered as an AI skill with a worked example built on an invented lab. |
-| AI-assisted lab grading | Needs care | How to describe your grading criteria so an AI can apply them, how to remove names and other identifying details before anything reaches the AI, and how to check the AI's scores against your own before trusting them. Shown only with invented labs, invented criteria and invented student work. |
-| Periodic table display with real element samples | Safe | A build guide for a wall or cabinet display that holds real element samples: planning, sourcing, safe storage and labelling. |
-| Running a faculty AI workshop | Safe | How to plan and run a hands-on AI session for colleagues: structure, live demonstrations, common worries and follow-up. |
+| Using AI with student work | Hold back | Not shared for now. |
+| Periodic table display with real element samples | Safe | A build guide for a wall or cabinet display that holds real element samples: planning, sourcing, safe storage and labeling. |
+| Running a faculty AI workshop | Safe (built: `guides/faculty-ai-workshop.md`) | How to plan and run a hands-on AI session for colleagues: structure, live demonstrations, common worries and follow-up. |
 
 ## Ground rules that apply to every method
 
@@ -30,3 +30,8 @@ Every method carries one of three marks:
   teaches, and nothing from colleagues' tests or secure exam materials.
 - Nothing about how the author writes tests.
 - Every method is for teachers. None of it is meant to be handed to students.
+- **AI never grades.** If an AI tool is used with student work, it only writes a report. A teacher reads and checks that report, and decides every grade and mark themselves.
+  The report must be easy to read, laid out like a scoring guide: it follows the
+  assignment's own numbering, says in plain words what looks right or wrong on each line
+  with a short tag (for example **[U]** for a missing unit), and ends with a list of
+  anything it is unsure of for the teacher to check. It never gives a score.
