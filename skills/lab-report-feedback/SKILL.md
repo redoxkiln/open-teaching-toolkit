@@ -7,7 +7,7 @@ description: >
   checks the report and decides every grade. Triggers on asks to look over, check, review or
   give feedback on student lab work, lab reports or lab worksheets. Not for writing tests,
   writing comments addressed to students, or deciding grades.
-license: "Copyright 2026 Andrew Irvine · SPDX-License-Identifier: Apache-2.0. Complete terms in LICENSE and NOTICE."
+license: "Copyright 2026 Andrew Irvine · SPDX-License-Identifier: CC-BY-NC-SA-4.0. Complete terms in LICENSE and NOTICE."
 ---
 
 # Lab Report Feedback Helper

@@ -106,3 +106,7 @@ The teacher reads the report with the paper in hand and decides every mark.
 [Chem Sim Maker](https://github.com/redoxkiln/chem-sim-maker): make your own offline simulations with an AI assistant, to your own preferences.
 
 [Sharing your teaching tools on GitHub safely](https://github.com/redoxkiln/teacher-privacy-scrub/blob/main/PUBLISHING-SAFELY.md): a one-page guide to the routine behind this toolkit.
+
+## License
+
+CC BY-NC-SA 4.0. Teachers may use, share and adapt this with credit to Andrew Irvine. No selling or other commercial use. Adapted versions must use the same license. This covers only Andrew Irvine's own work: bundled third-party libraries keep their own licenses (see NOTICE). Versions published before December 6, 2026 were under Apache 2.0, and copies obtained then keep those terms.

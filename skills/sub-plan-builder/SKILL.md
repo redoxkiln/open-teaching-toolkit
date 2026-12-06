@@ -7,7 +7,7 @@ description: >
   asks for a sub plan, substitute plan, emergency lesson plan or "I'm out tomorrow" plan. Not
   for wet labs, tests or quizzes, or anything handed straight to students without the teacher
   reading it first.
-license: "Copyright 2026 Andrew Irvine · SPDX-License-Identifier: Apache-2.0. Complete terms in LICENSE and NOTICE."
+license: "Copyright 2026 Andrew Irvine · SPDX-License-Identifier: CC-BY-NC-SA-4.0. Complete terms in LICENSE and NOTICE."
 ---
 
 # Sub Plan Builder

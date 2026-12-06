@@ -41,5 +41,5 @@ makes mistakes, so treat the report as a second pair of eyes, not as an answer.
 
 ## Credits and license
 
-Apache-2.0. See `LICENSE` and `NOTICE`. The folder layout follows the pattern of
+CC BY-NC-SA 4.0. Teachers may use, share and adapt this with credit to Andrew Irvine. No selling or other commercial use. Adapted versions must use the same license. This covers only Andrew Irvine's own work: bundled third-party libraries keep their own licenses (see NOTICE). Versions published before December 6, 2026 were under Apache 2.0, and copies obtained then keep those terms. The folder layout follows the pattern of
 [anthropics/k12-teacher-skills](https://github.com/anthropics/k12-teacher-skills).
