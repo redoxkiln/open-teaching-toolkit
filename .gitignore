@@ -12,3 +12,9 @@ desktop.ini
 ~$*
 *.tmp
 __pycache__/
+
+# Student work and class lists must never be committed.
+*.zip
+*_combined.pdf
+*_report.txt
+[Rr]oster*.csv

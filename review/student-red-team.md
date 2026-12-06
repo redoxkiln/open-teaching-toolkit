@@ -93,3 +93,18 @@ The session must only read. It must not edit, commit or push anything.
 > address, point to where it is but do not repeat it in full.
 > Report only what is actually in the repository. Do not guess or invent
 > findings.
+
+## Student work combiner (added December 2026)
+
+A fresh reviewer read the new tool and its README as a student would.
+
+- Nothing gives a student an edge: no answers, grading details or test design.
+- Nothing points to a school, its people, courses or schedules. Test data was invented.
+- Text from folder and file names is shown as plain text only, and the privacy lock blocks all
+  network use, so the "nothing leaves your computer" claim holds.
+- A student could try to fool a name-covering tool with their own "Name:" line on a later page.
+  The README now tells teachers to look over the redactor's check list.
+- Names are also in the combined PDF's bookmarks. The README now says so. The redactor's clean
+  copies are pictures of the pages and carry no bookmarks.
+- Low risk, left as is: one enormous file from a student can stall the browser tab; links inside
+  a student's PDF stay clickable in the combined PDF.

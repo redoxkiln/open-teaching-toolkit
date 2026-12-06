@@ -78,7 +78,7 @@ The teacher reads the report with the paper in hand and decides every mark.
 | `skills/chem-lab-worksheet/` | An AI skill that builds a printable lab worksheet and a separate teacher guide |
 | `skills/lab-report-feedback/` | An AI skill that writes a line-by-line report on a student's lab writeup for the teacher. It never grades |
 | `skills/sub-plan-builder/` | An AI skill that turns a simulation and a topic into a ready-to-leave substitute plan |
-| `teacher-tools/` | Three one-file tools that work with no internet: a chemistry calculation checker, a lab prep calculator, and a seating chart and lab group maker |
+| `teacher-tools/` | Four one-file tools that work with no internet: a chemistry calculation checker, a lab prep calculator, a seating chart and lab group maker, and a combiner that turns a bulk download of student work into one PDF |
 | `guides/faculty-ai-workshop.md` | How to plan and run a hands-on AI workshop for colleagues |
 | `guides/admin-summary.md` | A one-page summary for a school leader who wants to know what this is and whether it is safe |
 | `SCRUB-CHECKLIST.md` | The privacy check every change passes before it is published |
