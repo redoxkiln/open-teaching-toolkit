@@ -101,7 +101,7 @@ The teacher reads the report with the paper in hand and decides every mark.
 
 [Exam Study Coach](https://github.com/redoxkiln/exam-study-coach): a teacher's setup guide and copy-and-paste prompts for an AI-assisted exam review. Students fill in a diagnostic sheet from their own graded tests, then an AI coach helps them write their own diagnosis, a study plan and a "coach card" for a unit study bot. Works in Flint or any AI chat tool your school allows. The AI never grades.
 
-[Chem Sims](https://github.com/redoxkiln/chem-sims): 46 offline chemistry simulations, one file each, for demonstrations and class use.
+[Chem Sims](https://github.com/redoxkiln/chem-sims): 52 offline chemistry simulations, one file each, for demonstrations and class use.
 
 [Chem Sim Maker](https://github.com/redoxkiln/chem-sim-maker): make your own offline simulations with an AI assistant, to your own preferences.
 
