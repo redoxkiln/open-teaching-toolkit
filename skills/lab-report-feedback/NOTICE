@@ -1,0 +1,9 @@
+lab-report-feedback
+Copyright 2026 Andrew Irvine
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The folder layout and SKILL.md format of this skill follow the pattern used in
+anthropics/k12-teacher-skills (https://github.com/anthropics/k12-teacher-skills),
+which is also licensed under Apache-2.0. No text from that project is copied
+here. That project's authors have not reviewed or endorsed this skill.

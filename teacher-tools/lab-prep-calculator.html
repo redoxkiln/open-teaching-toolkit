@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  PRIVACY LOCK
+  The line below tells the browser that this page may not load or send
+  anything over the internet: no web requests, no images, no fonts,
+  no forms. The browser enforces this, not the page's own code.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Lab Prep Calculator</title>
+<!--
+  Lab Prep Calculator
+  For teachers. Personal project. Not affiliated with or endorsed by any school.
+  Copyright 2026 Andrew Irvine. Licensed under the Apache License, Version 2.0.
+
+  Everything happens inside this one file, on your own computer.
+  There is no outside code and no web address anywhere in this file.
+-->
+<style>
+:root {
+  --bg: #f6f5f1; --card: #ffffff; --ink: #1d232a; --muted: #5b6570;
+  --line: #d9d6cc; --accent: #1f6f5c; --accent-ink: #ffffff;
+  --mark: #fde7a6; --mark-ink: #4a3b00; --warn: #8a3b12; --warn-bg: #fdeee4;
+  --ok: #1f6f5c; --ok-bg: #e3f3ec; --field: #fbfbf9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15191d; --card: #1e2429; --ink: #e8eaec; --muted: #a2abb3;
+    --line: #333c44; --accent: #5cc3a4; --accent-ink: #0d1a16;
+    --mark: #5a4a12; --mark-ink: #ffeaa8; --warn: #ffb48a; --warn-bg: #3a2418;
+    --ok: #7ad8b9; --ok-bg: #173229; --field: #182025;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-size: 1.7rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+h3 { font-size: 1rem; margin: 14px 0 4px; }
+.sub { color: var(--muted); margin: 0 0 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 16px 0; }
+.lock { display: flex; gap: 14px; align-items: flex-start; background: var(--ok-bg); border-color: transparent; }
+.lock .icon { font-size: 1.8rem; line-height: 1; }
+.lock p { margin: 2px 0; }
+.hint { color: var(--muted); font-size: .92rem; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-top: 10px; }
+.row label { display: flex; flex-direction: column; font-size: .92rem; color: var(--muted); gap: 2px; }
+input[type=text], input[type=number], select, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--field); color: var(--ink); }
+input[type=text], input[type=number] { width: 150px; }
+input.wide { width: min(100%, 420px); }
+input.small { width: 90px; }
+textarea { width: 100%; min-height: 140px; font: 15px/1.5 ui-monospace, Consolas, monospace; resize: vertical; }
+button, .filebtn { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+  padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+button.ghost, .filebtn { background: transparent; color: var(--accent); }
+button.mini { padding: 2px 10px; font-size: .9rem; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.filebtn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.out { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--field); border: 1px solid var(--line); }
+.out:empty { display: none; }
+.out .big { font-size: 1.25rem; font-weight: 600; }
+.warn { color: var(--warn); background: var(--warn-bg); padding: 6px 10px; border-radius: 8px; margin-top: 8px; }
+.good { color: var(--ok); background: var(--ok-bg); padding: 6px 10px; border-radius: 8px; margin-top: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; margin-top: 8px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td input[type=text], td input[type=number] { width: 100%; min-width: 70px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+nav a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; text-decoration: none; background: var(--card); }
+a { color: var(--accent); }
+details summary { cursor: pointer; color: var(--accent); }
+footer { color: var(--muted); font-size: .88rem; margin-top: 30px; }
+.hidden { display: none; }
+.checklist label { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; }
+.checklist input { margin-top: 5px; }
+.fill { border-bottom: 1px solid var(--ink); display: inline-block; min-width: 220px; }
+td.x { width: 40px; }
+#sheet h3 { margin-top: 18px; }
+@media print {
+  body { background: #fff; color: #000; font-size: 12pt; }
+  .noprint, nav, .lock, button, .filebtn { display: none !important; }
+  .card { border: none; padding: 0; margin: 0 0 10px; }
+  .out { border: none; padding: 0; background: none; }
+  th, td { border-bottom: 1px solid #999; }
+}
+#chemTable td:first-child { min-width: 210px; } #chemTable td:nth-child(3) { min-width: 120px; }
+
+</style>
+</head>
+<body>
+<main>
+  <h1>Lab Prep Calculator</h1>
+  <p class="sub noprint">For teachers. Personal project. Not affiliated with or endorsed by any school.<br>
+  Type your class sizes and what each lab group uses. Get a prep sheet with how much to make, how to make it, what to set out, and a safety and waste checklist to print.</p>
+
+  <section class="card lock noprint" aria-label="Privacy lock">
+    <div class="icon" aria-hidden="true">🔒</div>
+    <div>
+      <p><b>This page works with no internet and sends nothing anywhere.</b></p>
+      <p class="hint">It is one file that runs in your browser. A built-in lock stops the browser from loading or sending anything online. It keeps nothing unless you press "Save this setup to a file", which saves to your own computer.</p>
+    </div>
+  </section>
+
+  <section class="card noprint">
+    <h2>1. The lab and the classes</h2>
+    <div class="row">
+      <label>Lab name<input type="text" class="wide" id="labName" autocomplete="off"></label>
+    </div>
+    <div class="row">
+      <label>Number of classes doing the lab<input type="text" class="small" id="sections" inputmode="numeric" value="1"></label>
+      <label>Students in each class<input type="text" class="small" id="students" inputmode="numeric" value="24"></label>
+      <label>Students in a lab group<input type="text" class="small" id="groupSize" inputmode="numeric" value="2"></label>
+      <label>Extra for spills and redos (%)<input type="text" class="small" id="extra" inputmode="decimal" value="20"></label>
+    </div>
+    <p class="hint">If your classes are different sizes, type the largest class. You will make a little more than you need.</p>
+  </section>
+
+  <section class="card noprint">
+    <h2>2. Chemicals each group uses</h2>
+    <p class="hint">One row per chemical. "Amount per group" is what one group uses for the whole lab, all trials added up.</p>
+    <table id="chemTable">
+      <thead><tr><th>Name on the label</th><th>How you get it</th><th>Formula of the solid</th><th>Concentration wanted (mol/L)</th><th>Stock concentration (mol/L)</th><th>Amount per group</th><th>Unit</th><th class="x"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="row"><button type="button" class="ghost" id="addChem">Add a chemical</button></div>
+    <details style="margin-top:10px"><summary>What do the choices under "How you get it" mean?</summary>
+      <ul class="hint">
+        <li><b>Dissolve a solid:</b> you weigh a solid and dissolve it to make a solution. Needs the formula and the concentration wanted. For a hydrate, type the hydrate's formula, such as CuSO4·5H2O.</li>
+        <li><b>Dilute a stock:</b> you dilute a stronger solution. Needs the concentration wanted and the stock concentration.</li>
+        <li><b>Use as it is:</b> a solid or liquid handed out with no mixing, such as a metal strip or distilled water. Needs only the amount and unit.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card noprint">
+    <h2>3. Equipment each group uses <span class="hint">(optional)</span></h2>
+    <table id="eqTable">
+      <thead><tr><th>Item</th><th>Number per group</th><th class="x"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="row"><button type="button" class="ghost" id="addEq">Add an item</button></div>
+  </section>
+
+  <section class="card noprint">
+    <div class="row" style="margin-top:0">
+      <button type="button" id="go">Make the prep sheet</button>
+      <button type="button" class="ghost" id="example">Try a made-up example</button>
+      <button type="button" class="ghost" id="save">Save this setup to a file</button>
+      <label class="filebtn">Open a saved setup<input type="file" id="open" accept=".json,application/json"></label>
+      <button type="button" class="ghost" id="clear">Clear everything</button>
+    </div>
+    <div id="msg" role="status"></div>
+  </section>
+
+  <section class="card hidden" id="sheetCard">
+    <div class="row noprint" style="margin-top:0"><button type="button" id="print">Print the prep sheet</button></div>
+    <div id="sheet"></div>
+  </section>
+
+  <footer class="noprint">
+    This tool does arithmetic. It does not know your chemicals' hazards or your local disposal rules. Check every chemical's safety data sheet and your chemical hygiene plan.<br>
+    Copyright 2026 Andrew Irvine. Apache-2.0 license. For teachers. Personal project. Not affiliated with or endorsed by any school.
+  </footer>
+</main>
+<script>
+"use strict";
+/* ---------- CORE (no page access; can be tested on its own) ---------- */
+const MASS = {H:1.008,He:4.0026,Li:6.94,Be:9.0122,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Ne:20.180,
+Na:22.990,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,Ar:39.95,K:39.098,Ca:40.078,
+Sc:44.956,Ti:47.867,V:50.942,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,
+Ga:69.723,Ge:72.630,As:74.922,Se:78.971,Br:79.904,Kr:83.798,Rb:85.468,Sr:87.62,Y:88.906,Zr:91.224,
+Nb:92.906,Mo:95.95,Tc:97,Ru:101.07,Rh:102.91,Pd:106.42,Ag:107.87,Cd:112.41,In:114.82,Sn:118.71,
+Sb:121.76,Te:127.60,I:126.90,Xe:131.29,Cs:132.91,Ba:137.33,La:138.91,Ce:140.12,Pr:140.91,Nd:144.24,
+Pm:145,Sm:150.36,Eu:151.96,Gd:157.25,Tb:158.93,Dy:162.50,Ho:164.93,Er:167.26,Tm:168.93,Yb:173.05,
+Lu:174.97,Hf:178.49,Ta:180.95,W:183.84,Re:186.21,Os:190.23,Ir:192.22,Pt:195.08,Au:196.97,Hg:200.59,
+Tl:204.38,Pb:207.2,Bi:208.98,Po:209,At:210,Rn:222,Fr:223,Ra:226,Ac:227,Th:232.04,Pa:231.04,U:238.03,
+Np:237,Pu:244,Am:243,Cm:247,Bk:247,Cf:251,Es:252,Fm:257,Md:258,No:259,Lr:266,Rf:267,Db:268,Sg:269,
+Bh:270,Hs:277,Mt:278,Ds:281,Rg:282,Cn:285,Nh:286,Fl:289,Mc:290,Lv:293,Ts:294,Og:294};
+
+const SUBS = {"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9"};
+
+/* Turn a formula into {element: count}. Throws an Error with a plain-words message. */
+function parseFormula(raw) {
+  let s = String(raw).trim().replace(/[₀-₉]/g, c => SUBS[c]);
+  s = s.replace(/\((aq|s|l|g)\)/g, "").replace(/\s+/g, "");
+  if (!s) throw new Error("Type a formula first.");
+  // split hydrate parts on a dot: · • * or a period that is not inside a number
+  const parts = s.split(/[·•*]|\.(?=\d*[A-Z(\[])/);
+  const total = {};
+  for (const part of parts) {
+    if (!part) throw new Error("There is an extra dot in the formula.");
+    const m = /^(\d+)?(.*)$/.exec(part);
+    const mult = m[1] ? parseInt(m[1], 10) : 1;
+    const comp = parseGroup(m[2]);
+    for (const el in comp) total[el] = (total[el] || 0) + comp[el] * mult;
+  }
+  return total;
+}
+function parseGroup(s) {
+  let i = 0;
+  function group(closer) {
+    const comp = {};
+    while (i < s.length) {
+      const c = s[i];
+      if (c === "(" || c === "[") {
+        i++;
+        const inner = group(c === "(" ? ")" : "]");
+        const n = number();
+        for (const el in inner) comp[el] = (comp[el] || 0) + inner[el] * n;
+      } else if (c === ")" || c === "]") {
+        if (c !== closer) throw new Error("The brackets don't match up.");
+        i++;
+        return comp;
+      } else if (/[A-Z]/.test(c)) {
+        let el = c; i++;
+        if (i < s.length && /[a-z]/.test(s[i]) && MASS[el + s[i]] !== undefined) { el += s[i]; i++; }
+        else if (i < s.length && /[a-z]/.test(s[i])) throw new Error("\"" + el + s[i] + "\" is not an element symbol.");
+        if (MASS[el] === undefined) throw new Error("\"" + el + "\" is not an element symbol.");
+        const n = number();
+        comp[el] = (comp[el] || 0) + n;
+      } else if (/[a-z]/.test(c)) {
+        throw new Error("Element symbols start with a capital letter. Check \"" + s.slice(Math.max(0, i - 1), i + 2) + "\".");
+      } else {
+        throw new Error("I can't read \"" + c + "\" in the formula.");
+      }
+    }
+    if (closer) throw new Error("A bracket is opened but never closed.");
+    return comp;
+  }
+  function number() {
+    const m = /^\d+/.exec(s.slice(i));
+    if (!m) return 1;
+    i += m[0].length;
+    return parseInt(m[0], 10);
+  }
+  const out = group(null);
+  if (!Object.keys(out).length) throw new Error("I can't find any elements in that formula.");
+  return out;
+}
+function molarMass(comp) {
+  let t = 0;
+  for (const el in comp) t += MASS[el] * comp[el];
+  return t;
+}
+
+
+const SIZES = [25, 50, 100, 250, 500, 1000, 2000];
+/* Smallest common container volume (mL) that holds v; above 2 L, whole litres. */
+function niceVolume(v) {
+  for (const s of SIZES) if (v <= s + 1e-9) return s;
+  return Math.ceil(v / 1000 - 1e-9) * 1000;
+}
+function fmt(x, n) {
+  if (!isFinite(x)) return "?";
+  if (x === 0) return "0";
+  return String(Number(x.toPrecision(n || 3)));
+}
+function vol(mL) { return mL >= 1000 ? fmt(mL / 1000, 3) + " L" : fmt(mL, 3) + " mL"; }
+function groupsFor(setup) {
+  const perClass = Math.ceil(setup.students / setup.groupSize);
+  return { perClass, total: perClass * setup.sections };
+}
+/* Works out one chemical row. Throws an Error with a plain-words message. */
+function planChem(c, groups, extraPct) {
+  const label = c.name || "(no name)";
+  if (!(c.amount > 0)) throw new Error(label + ": type the amount per group.");
+  const exact = c.amount * groups;
+  const need = exact * (1 + extraPct / 100);
+  const out = { name: label, kind: c.kind, unit: c.unit, perGroup: c.amount, exact, need };
+  if (c.kind === "asis") {
+    if (c.unit === "pieces") out.need = Math.ceil(need - 1e-9);
+    out.needText = fmt(out.need, 3) + " " + c.unit;
+    out.recipe = "Use as it is. Have " + out.needText + " ready in total.";
+    return out;
+  }
+  if (c.unit !== "mL") throw new Error(label + ": a solution is measured in mL. Change the unit to mL.");
+  if (!(c.conc > 0)) throw new Error(label + ": type the concentration wanted.");
+  const make = niceVolume(need);
+  out.make = make; out.needText = vol(need); out.conc = c.conc;
+  if (c.kind === "solid") {
+    const comp = (() => { try { return parseFormula(c.formula || ""); } catch (e) { throw new Error(label + ": " + e.message); } })();
+    out.mm = molarMass(comp);
+    out.grams = c.conc * (make / 1000) * out.mm;
+    out.recipe = "Weigh " + fmt(out.grams, 4) + " g of " + c.formula.trim() + " (" + out.mm.toFixed(2) + " g/mol). Dissolve in about " +
+      vol(make * 0.7) + " of distilled water, then add water to a total of " + vol(make) + ".";
+  } else {
+    if (!(c.stock > 0)) throw new Error(label + ": type the stock concentration.");
+    if (c.stock < c.conc) throw new Error(label + ": the stock is weaker than the concentration wanted, so it can't be made by dilution.");
+    out.stockVol = c.conc * make / c.stock;
+    out.recipe = c.stock === c.conc ? "The stock is already the right concentration. Pour out " + vol(make) + "." :
+      "Measure " + vol(out.stockVol) + " of " + fmt(c.stock, 3) + " mol/L stock. Add it to about " + vol(make * 0.6) +
+      " of distilled water, then add water to a total of " + vol(make) + ". If the stock is an acid, add the acid to the water, never water to acid.";
+  }
+  return out;
+}
+function plan(setup) {
+  for (const [k, word] of [["sections", "number of classes"], ["students", "students in each class"], ["groupSize", "students in a lab group"]])
+    if (!Number.isInteger(setup[k]) || setup[k] < 1) throw new Error("The " + word + " must be a whole number, 1 or more.");
+  if (!(setup.extra >= 0) || setup.extra > 500) throw new Error("The extra percent must be between 0 and 500.");
+  const g = groupsFor(setup);
+  return {
+    groups: g,
+    chems: setup.chems.map(c => planChem(c, g.total, setup.extra)),
+    equipment: setup.equipment.filter(e => e.name).map(e => {
+      if (!(e.count > 0)) throw new Error(e.name + ": type the number per group.");
+      return { name: e.name, perGroup: e.count, perClass: Math.ceil(e.count * g.perClass), spare: Math.ceil(e.count * g.perClass * 0.1) };
+    })
+  };
+}
+/* ---------- END CORE ---------- */
+
+if (typeof document !== "undefined") (function () {
+  const $ = id => document.getElementById(id);
+  function add(parent, tag, text, cls) {
+    const el = document.createElement(tag);
+    if (text != null) el.textContent = text;
+    if (cls) el.className = cls;
+    parent.appendChild(el);
+    return el;
+  }
+  function input(val, label, cls) {
+    const i = document.createElement("input");
+    i.type = "text"; i.value = val == null ? "" : val; i.autocomplete = "off"; i.spellcheck = false;
+    i.setAttribute("aria-label", label); if (cls) i.className = cls;
+    return i;
+  }
+  function select(opts, val, label) {
+    const s = document.createElement("select"); s.setAttribute("aria-label", label);
+    opts.forEach(([v, t]) => { const o = add(s, "option", t); o.value = v; });
+    s.value = val; return s;
+  }
+  function removeBtn(tr, what) {
+    const b = add(document.createElement("span"), "button", "✕", "ghost mini");
+    b.type = "button"; b.setAttribute("aria-label", "Remove this " + what);
+    b.addEventListener("click", () => tr.remove());
+    return b;
+  }
+  function chemRow(c) {
+    c = c || {};
+    const tr = add($("chemTable").tBodies[0], "tr");
+    const cells = {
+      name: input(c.name, "Name on the label"),
+      kind: select([["solid", "Dissolve a solid"], ["stock", "Dilute a stock"], ["asis", "Use as it is"]], c.kind || "solid", "How you get it"),
+      formula: input(c.formula, "Formula of the solid"),
+      conc: input(c.conc, "Concentration wanted"),
+      stock: input(c.stock, "Stock concentration"),
+      amount: input(c.amount, "Amount per group"),
+      unit: select([["mL", "mL"], ["g", "g"], ["pieces", "pieces"]], c.unit || "mL", "Unit")
+    };
+    for (const k in cells) add(tr, "td").appendChild(cells[k]);
+    add(tr, "td", null, "x").appendChild(removeBtn(tr, "chemical"));
+    const sync = () => {
+      const k = cells.kind.value;
+      cells.formula.disabled = k !== "solid"; cells.conc.disabled = k === "asis"; cells.stock.disabled = k !== "stock";
+      if (k !== "asis") cells.unit.value = "mL";
+      cells.unit.disabled = k !== "asis";
+    };
+    cells.kind.addEventListener("change", sync); sync();
+    tr._cells = cells;
+  }
+  function eqRow(e) {
+    e = e || {};
+    const tr = add($("eqTable").tBodies[0], "tr");
+    const cells = { name: input(e.name, "Item"), count: input(e.count == null ? "1" : e.count, "Number per group") };
+    for (const k in cells) add(tr, "td").appendChild(cells[k]);
+    add(tr, "td", null, "x").appendChild(removeBtn(tr, "item"));
+    tr._cells = cells;
+  }
+  function n(v, word) {
+    const s = String(v).trim().replace(/,/g, "");
+    if (s === "") return NaN;
+    const x = Number(s);
+    if (!isFinite(x)) throw new Error("\"" + v + "\" (" + word + ") doesn't look like a number.");
+    return x;
+  }
+  function read() {
+    return {
+      labName: $("labName").value.trim(),
+      sections: n($("sections").value, "number of classes"), students: n($("students").value, "students"),
+      groupSize: n($("groupSize").value, "group size"), extra: n($("extra").value, "extra percent"),
+      chems: Array.from($("chemTable").tBodies[0].rows).map(tr => {
+        const c = tr._cells;
+        return { name: c.name.value.trim(), kind: c.kind.value, formula: c.formula.value, conc: n(c.conc.value, "concentration"),
+          stock: n(c.stock.value, "stock concentration"), amount: n(c.amount.value, "amount per group"), unit: c.unit.value };
+      }).filter(c => c.name || c.amount > 0),
+      equipment: Array.from($("eqTable").tBodies[0].rows).map(tr => ({ name: tr._cells.name.value.trim(), count: n(tr._cells.count.value, "number per group") }))
+    };
+  }
+  function load(s) {
+    $("labName").value = s.labName || "";
+    for (const k of ["sections", "students", "groupSize", "extra"]) $(k).value = s[k] == null || Number.isNaN(s[k]) ? "" : s[k];
+    $("chemTable").tBodies[0].textContent = ""; $("eqTable").tBodies[0].textContent = "";
+    const clean = v => (v == null || Number.isNaN(v)) ? "" : v;
+    (s.chems || []).forEach(c => chemRow({ name: c.name, kind: c.kind, formula: c.formula, conc: clean(c.conc), stock: clean(c.stock), amount: clean(c.amount), unit: c.unit }));
+    (s.equipment || []).forEach(e => eqRow({ name: e.name, count: clean(e.count) }));
+    if (!(s.chems || []).length) chemRow();
+    if (!(s.equipment || []).length) eqRow();
+    $("sheetCard").classList.add("hidden");
+  }
+  function say(text, cls) { const m = $("msg"); m.textContent = text; m.className = text ? cls : ""; }
+  function table(parent, heads, rows) {
+    const t = add(parent, "table"), hr = add(add(t, "thead"), "tr");
+    heads.forEach(h => add(hr, "th", h));
+    const tb = add(t, "tbody");
+    rows.forEach(r => { const tr = add(tb, "tr"); r.forEach(c => add(tr, "td", String(c))); });
+  }
+  function check(parent, text) {
+    const l = add(parent, "label"); const c = document.createElement("input"); c.type = "checkbox"; l.appendChild(c);
+    add(l, "span", text);
+  }
+  function blankLine(parent, text) {
+    const l = add(parent, "label"); const c = document.createElement("input"); c.type = "checkbox"; l.appendChild(c);
+    const sp = add(l, "span", text + " "); add(sp, "span", "", "fill");
+  }
+  function render(s, p) {
+    const sh = $("sheet"); sh.textContent = "";
+    add(sh, "h2", "Prep sheet: " + (s.labName || "Lab"));
+    add(sh, "p", s.sections + (s.sections === 1 ? " class" : " classes") + " of " + s.students + " students, in groups of " + s.groupSize +
+      ". That is " + p.groups.perClass + " groups per class and " + p.groups.total + " groups in all. Amounts include " + fmt(s.extra, 3) + "% extra.");
+    if (p.chems.length) {
+      add(sh, "h3", "Make ahead");
+      table(sh, ["Chemical", "Needed, with extra", "Make this much", "How to make it"],
+        p.chems.map(c => [c.name + (c.conc ? ", " + fmt(c.conc, 3) + " mol/L" : ""), c.needText, c.make ? vol(c.make) : "", c.recipe]));
+      add(sh, "p", "\"Make this much\" is rounded up to a common container size. Write the name, concentration, main hazard and date on every container.", "hint");
+      add(sh, "h3", "Set out for each class (" + p.groups.perClass + " groups)");
+      table(sh, ["Chemical", "Each group uses", "One class uses"],
+        p.chems.map(c => [c.name, fmt(c.perGroup, 3) + " " + c.unit, fmt(c.perGroup * p.groups.perClass, 3) + " " + c.unit]));
+    }
+    if (p.equipment.length) {
+      add(sh, "h3", "Equipment");
+      table(sh, ["Item", "Per group", "For one class", "Suggested spares"], p.equipment.map(e => [e.name, e.perGroup, e.perClass, e.spare]));
+    }
+    add(sh, "h3", "Safety checklist");
+    const sc = add(sh, "div", null, "checklist");
+    ["I have read the safety data sheet for every chemical on this sheet.",
+     "Goggles for every student, plus aprons and gloves if a data sheet calls for them.",
+     "Eyewash and safety shower checked and clear.",
+     "Spill materials within reach (for example a neutralizer for acids and bases, and absorbent).",
+     "Fume hood or extra ventilation arranged if any data sheet calls for it.",
+     "Every container labeled: name, concentration, main hazard, date.",
+     "I have tried the procedure myself with these amounts.",
+     "Medical needs and allergies in each class considered.",
+     "Safety points for this lab planned into the pre-lab talk."].forEach(t => check(sc, t));
+    add(sh, "h3", "Waste and cleanup checklist");
+    const wc = add(sh, "div", null, "checklist");
+    p.chems.forEach(c => blankLine(wc, "Where waste containing " + c.name + " goes:"));
+    ["A labeled waste container at each station or at the front, one per kind of waste. Kinds of waste are never mixed.",
+     "Students told what goes where before they start.",
+     "Nothing goes down the drain unless my chemical hygiene plan and local rules allow it.",
+     "After the lab: equipment counted back in, benches wiped, waste containers closed and stored.",
+     "Leftover solutions labeled and stored, or added to the right waste container."].forEach(t => check(wc, t));
+    add(sh, "p", "This sheet does the arithmetic only. It does not know the hazards of these chemicals or your disposal rules.", "hint");
+    $("sheetCard").classList.remove("hidden");
+  }
+  $("addChem").addEventListener("click", () => chemRow());
+  $("addEq").addEventListener("click", () => eqRow());
+  $("go").addEventListener("click", () => {
+    try {
+      const s = read();
+      if (!s.chems.length && !s.equipment.some(e => e.name)) throw new Error("Add at least one chemical or one equipment item.");
+      render(s, plan(s)); say("", "");
+      $("sheetCard").scrollIntoView({ behavior: "smooth" });
+    } catch (e) { say(e.message, "warn"); $("sheetCard").classList.add("hidden"); }
+  });
+  $("print").addEventListener("click", () => window.print());
+  $("example").addEventListener("click", () => {
+    load({ labName: "Made-up example: a blue solid forms when two solutions mix", sections: 3, students: 26, groupSize: 2, extra: 20,
+      chems: [
+        { name: "Copper(II) sulfate solution", kind: "solid", formula: "CuSO4·5H2O", conc: 0.5, amount: 20, unit: "mL" },
+        { name: "Sodium hydroxide solution", kind: "stock", conc: 1, stock: 6, amount: 25, unit: "mL" },
+        { name: "Filter paper", kind: "asis", amount: 2, unit: "pieces" }],
+      equipment: [{ name: "100 mL beaker", count: 2 }, { name: "Funnel", count: 1 }, { name: "Stirring rod", count: 1 }] });
+    say("A made-up example is loaded. Press \"Make the prep sheet\".", "good");
+  });
+  $("clear").addEventListener("click", () => { load({ sections: 1, students: 24, groupSize: 2, extra: 20 }); say("", ""); });
+  $("save").addEventListener("click", () => {
+    try {
+      const s = read();
+      const url = URL.createObjectURL(new Blob([JSON.stringify({ kind: "lab-prep-setup", version: 1, setup: s }, null, 2)], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = (s.labName || "lab-prep").replace(/[^A-Za-z0-9 _-]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60) + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      say("Saved to your Downloads folder.", "good");
+    } catch (e) { say(e.message, "warn"); }
+  });
+  $("open").addEventListener("change", ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!d || d.kind !== "lab-prep-setup" || !d.setup) throw new Error("x");
+        load(d.setup); say("Setup opened.", "good");
+      } catch (e) { say("That file is not a setup saved from this page.", "warn"); }
+      ev.target.value = "";
+    };
+    r.readAsText(f);
+  });
+  load({ sections: 1, students: 24, groupSize: 2, extra: 20 });
+})();
+if (typeof module !== "undefined") module.exports = { plan, planChem, niceVolume, groupsFor, parseFormula, molarMass };
+</script>
+</body>
+</html>

@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  PRIVACY LOCK
+  The line below tells the browser that this page may not load or send
+  anything over the internet: no web requests, no images, no fonts,
+  no forms. The browser enforces this, not the page's own code.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Chem Toolbox</title>
+<!--
+  Chem Toolbox
+  For teachers. Personal project. Not affiliated with or endorsed by any school.
+  Copyright 2026 Andrew Irvine. Licensed under the Apache License, Version 2.0.
+
+  Everything happens inside this one file, on your own computer.
+  There is no outside code and no web address anywhere in this file.
+-->
+<style>
+:root {
+  --bg: #f6f5f1; --card: #ffffff; --ink: #1d232a; --muted: #5b6570;
+  --line: #d9d6cc; --accent: #1f6f5c; --accent-ink: #ffffff;
+  --mark: #fde7a6; --mark-ink: #4a3b00; --warn: #8a3b12; --warn-bg: #fdeee4;
+  --ok: #1f6f5c; --ok-bg: #e3f3ec; --field: #fbfbf9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15191d; --card: #1e2429; --ink: #e8eaec; --muted: #a2abb3;
+    --line: #333c44; --accent: #5cc3a4; --accent-ink: #0d1a16;
+    --mark: #5a4a12; --mark-ink: #ffeaa8; --warn: #ffb48a; --warn-bg: #3a2418;
+    --ok: #7ad8b9; --ok-bg: #173229; --field: #182025;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-size: 1.7rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+h3 { font-size: 1rem; margin: 14px 0 4px; }
+.sub { color: var(--muted); margin: 0 0 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 16px 0; }
+.lock { display: flex; gap: 14px; align-items: flex-start; background: var(--ok-bg); border-color: transparent; }
+.lock .icon { font-size: 1.8rem; line-height: 1; }
+.lock p { margin: 2px 0; }
+.hint { color: var(--muted); font-size: .92rem; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-top: 10px; }
+.row label { display: flex; flex-direction: column; font-size: .92rem; color: var(--muted); gap: 2px; }
+input[type=text], input[type=number], select, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--field); color: var(--ink); }
+input[type=text], input[type=number] { width: 150px; }
+input.wide { width: min(100%, 420px); }
+input.small { width: 90px; }
+textarea { width: 100%; min-height: 140px; font: 15px/1.5 ui-monospace, Consolas, monospace; resize: vertical; }
+button, .filebtn { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+  padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+button.ghost, .filebtn { background: transparent; color: var(--accent); }
+button.mini { padding: 2px 10px; font-size: .9rem; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.filebtn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.out { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--field); border: 1px solid var(--line); }
+.out:empty { display: none; }
+.out .big { font-size: 1.25rem; font-weight: 600; }
+.warn { color: var(--warn); background: var(--warn-bg); padding: 6px 10px; border-radius: 8px; margin-top: 8px; }
+.good { color: var(--ok); background: var(--ok-bg); padding: 6px 10px; border-radius: 8px; margin-top: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; margin-top: 8px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td input[type=text], td input[type=number] { width: 100%; min-width: 70px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+nav a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; text-decoration: none; background: var(--card); }
+a { color: var(--accent); }
+details summary { cursor: pointer; color: var(--accent); }
+footer { color: var(--muted); font-size: .88rem; margin-top: 30px; }
+.hidden { display: none; }
+
+</style>
+</head>
+<body>
+<main>
+  <h1>Chem Toolbox</h1>
+  <p class="sub">For teachers. Personal project. Not affiliated with or endorsed by any school.<br>
+  Quick checks for the numbers a chemistry teacher works out every week. Use it to check your own work when you build keys and prep sheets. Always confirm an answer before it goes on a key.</p>
+
+  <section class="card lock" aria-label="Privacy lock">
+    <div class="icon" aria-hidden="true">🔒</div>
+    <div>
+      <p><b>This page works with no internet and sends nothing anywhere.</b></p>
+      <p class="hint">It is one file that runs in your browser. A built-in lock stops the browser from loading or sending anything online, and the page saves nothing.</p>
+    </div>
+  </section>
+
+  <nav aria-label="Tools on this page">
+    <a href="#mm">Molar mass</a><a href="#dil">Dilution</a><a href="#solid">Solution from a solid</a>
+    <a href="#stoich">Stoichiometry</a><a href="#sf">Sig figs</a>
+  </nav>
+
+  <section class="card" id="mm">
+    <h2>Molar mass</h2>
+    <p class="hint">Type a formula the way you would write it. Brackets and hydrates work: <i>Ca(NO3)2</i>, <i>CuSO4·5H2O</i> (a period or * also works for the dot).</p>
+    <div class="row">
+      <label>Formula<input type="text" class="wide" id="mmFormula" spellcheck="false" autocomplete="off"></label>
+      <label>Grams (optional)<input type="text" class="small" id="mmGrams" inputmode="decimal"></label>
+      <label>Moles (optional)<input type="text" class="small" id="mmMoles" inputmode="decimal"></label>
+      <button type="button" id="mmGo">Work it out</button>
+    </div>
+    <div class="out" id="mmOut" role="status"></div>
+  </section>
+
+  <section class="card" id="dil">
+    <h2>Dilution (M₁V₁ = M₂V₂)</h2>
+    <p class="hint">Fill in any three boxes and leave the one you want blank. Use the same volume unit in both volume boxes.</p>
+    <div class="row">
+      <label>Stock concentration M₁<input type="text" class="small" id="dM1" inputmode="decimal"></label>
+      <label>Stock volume V₁<input type="text" class="small" id="dV1" inputmode="decimal"></label>
+      <label>Final concentration M₂<input type="text" class="small" id="dM2" inputmode="decimal"></label>
+      <label>Final volume V₂<input type="text" class="small" id="dV2" inputmode="decimal"></label>
+      <button type="button" id="dGo">Work it out</button>
+    </div>
+    <div class="out" id="dOut" role="status"></div>
+  </section>
+
+  <section class="card" id="solid">
+    <h2>Solution from a solid</h2>
+    <p class="hint">How many grams to weigh out. For a hydrate, type the hydrate's formula so the water is counted.</p>
+    <div class="row">
+      <label>Formula of the solid<input type="text" id="sFormula" spellcheck="false" autocomplete="off"></label>
+      <label>Concentration wanted (mol/L)<input type="text" class="small" id="sM" inputmode="decimal"></label>
+      <label>Volume wanted (mL)<input type="text" class="small" id="sV" inputmode="decimal"></label>
+      <button type="button" id="sGo">Work it out</button>
+    </div>
+    <div class="out" id="sOut" role="status"></div>
+  </section>
+
+  <section class="card" id="stoich">
+    <h2>Stoichiometry checker</h2>
+    <p class="hint">Type a balanced equation with <b>-&gt;</b> or <b>=</b> between the two sides, for example <i>2 H2 + O2 -&gt; 2 H2O</i>. The checker tells you if it is balanced, then works out amounts.</p>
+    <div class="row">
+      <label>Equation<input type="text" class="wide" id="stEq" spellcheck="false" autocomplete="off"></label>
+      <button type="button" id="stGo">Check equation</button>
+    </div>
+    <div class="out" id="stOut" role="status"></div>
+    <div id="stWork" class="hidden">
+      <p class="hint">Type the grams you have for one reactant, or for several to find the limiting reactant. Optionally type the grams of a product you actually got to see the percent yield.</p>
+      <div id="stTable"></div>
+      <div class="row"><button type="button" id="stCalc">Work out amounts</button></div>
+      <div class="out" id="stRes" role="status"></div>
+    </div>
+  </section>
+
+  <section class="card" id="sf">
+    <h2>Sig figs</h2>
+    <h3>Count and round</h3>
+    <p class="hint">Type a number as it is written, for example <i>0.00520</i>, <i>1200</i> or <i>6.02e23</i>.</p>
+    <div class="row">
+      <label>Number<input type="text" id="sfNum" spellcheck="false" autocomplete="off"></label>
+      <label>Round to this many sig figs (optional)<input type="text" class="small" id="sfN" inputmode="numeric"></label>
+      <button type="button" id="sfGo">Check</button>
+    </div>
+    <div class="out" id="sfOut" role="status"></div>
+    <h3>Answer with the right sig figs</h3>
+    <div class="row">
+      <label>First number<input type="text" id="sfA" spellcheck="false" autocomplete="off"></label>
+      <label>Operation<select id="sfOp"><option value="*">× multiply</option><option value="/">÷ divide</option><option value="+">+ add</option><option value="-">− subtract</option></select></label>
+      <label>Second number<input type="text" id="sfB" spellcheck="false" autocomplete="off"></label>
+      <button type="button" id="sfCalc">Work it out</button>
+    </div>
+    <div class="out" id="sfRes" role="status"></div>
+    <p class="hint">A 5 in the dropped place rounds up. If your department uses a different rule (such as round-half-to-even), adjust by hand.</p>
+  </section>
+
+  <footer>
+    Atomic masses are standard values rounded as on a typical classroom periodic table. Elements with no stable form use the mass number of a common isotope.<br>
+    Copyright 2026 Andrew Irvine. Apache-2.0 license. For teachers. Personal project. Not affiliated with or endorsed by any school.
+  </footer>
+</main>
+<script>
+"use strict";
+/* ---------- CORE (no page access; can be tested on its own) ---------- */
+const MASS = {H:1.008,He:4.0026,Li:6.94,Be:9.0122,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Ne:20.180,
+Na:22.990,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,Ar:39.95,K:39.098,Ca:40.078,
+Sc:44.956,Ti:47.867,V:50.942,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,
+Ga:69.723,Ge:72.630,As:74.922,Se:78.971,Br:79.904,Kr:83.798,Rb:85.468,Sr:87.62,Y:88.906,Zr:91.224,
+Nb:92.906,Mo:95.95,Tc:97,Ru:101.07,Rh:102.91,Pd:106.42,Ag:107.87,Cd:112.41,In:114.82,Sn:118.71,
+Sb:121.76,Te:127.60,I:126.90,Xe:131.29,Cs:132.91,Ba:137.33,La:138.91,Ce:140.12,Pr:140.91,Nd:144.24,
+Pm:145,Sm:150.36,Eu:151.96,Gd:157.25,Tb:158.93,Dy:162.50,Ho:164.93,Er:167.26,Tm:168.93,Yb:173.05,
+Lu:174.97,Hf:178.49,Ta:180.95,W:183.84,Re:186.21,Os:190.23,Ir:192.22,Pt:195.08,Au:196.97,Hg:200.59,
+Tl:204.38,Pb:207.2,Bi:208.98,Po:209,At:210,Rn:222,Fr:223,Ra:226,Ac:227,Th:232.04,Pa:231.04,U:238.03,
+Np:237,Pu:244,Am:243,Cm:247,Bk:247,Cf:251,Es:252,Fm:257,Md:258,No:259,Lr:266,Rf:267,Db:268,Sg:269,
+Bh:270,Hs:277,Mt:278,Ds:281,Rg:282,Cn:285,Nh:286,Fl:289,Mc:290,Lv:293,Ts:294,Og:294};
+
+const SUBS = {"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9"};
+
+/* Turn a formula into {element: count}. Throws an Error with a plain-words message. */
+function parseFormula(raw) {
+  let s = String(raw).trim().replace(/[₀-₉]/g, c => SUBS[c]);
+  s = s.replace(/\((aq|s|l|g)\)/g, "").replace(/\s+/g, "");
+  if (!s) throw new Error("Type a formula first.");
+  // split hydrate parts on a dot: · • * or a period that is not inside a number
+  const parts = s.split(/[·•*]|\.(?=\d*[A-Z(\[])/);
+  const total = {};
+  for (const part of parts) {
+    if (!part) throw new Error("There is an extra dot in the formula.");
+    const m = /^(\d+)?(.*)$/.exec(part);
+    const mult = m[1] ? parseInt(m[1], 10) : 1;
+    const comp = parseGroup(m[2]);
+    for (const el in comp) total[el] = (total[el] || 0) + comp[el] * mult;
+  }
+  return total;
+}
+function parseGroup(s) {
+  let i = 0;
+  function group(closer) {
+    const comp = {};
+    while (i < s.length) {
+      const c = s[i];
+      if (c === "(" || c === "[") {
+        i++;
+        const inner = group(c === "(" ? ")" : "]");
+        const n = number();
+        for (const el in inner) comp[el] = (comp[el] || 0) + inner[el] * n;
+      } else if (c === ")" || c === "]") {
+        if (c !== closer) throw new Error("The brackets don't match up.");
+        i++;
+        return comp;
+      } else if (/[A-Z]/.test(c)) {
+        let el = c; i++;
+        if (i < s.length && /[a-z]/.test(s[i]) && MASS[el + s[i]] !== undefined) { el += s[i]; i++; }
+        else if (i < s.length && /[a-z]/.test(s[i])) throw new Error("\"" + el + s[i] + "\" is not an element symbol.");
+        if (MASS[el] === undefined) throw new Error("\"" + el + "\" is not an element symbol.");
+        const n = number();
+        comp[el] = (comp[el] || 0) + n;
+      } else if (/[a-z]/.test(c)) {
+        throw new Error("Element symbols start with a capital letter. Check \"" + s.slice(Math.max(0, i - 1), i + 2) + "\".");
+      } else {
+        throw new Error("I can't read \"" + c + "\" in the formula.");
+      }
+    }
+    if (closer) throw new Error("A bracket is opened but never closed.");
+    return comp;
+  }
+  function number() {
+    const m = /^\d+/.exec(s.slice(i));
+    if (!m) return 1;
+    i += m[0].length;
+    return parseInt(m[0], 10);
+  }
+  const out = group(null);
+  if (!Object.keys(out).length) throw new Error("I can't find any elements in that formula.");
+  return out;
+}
+function molarMass(comp) {
+  let t = 0;
+  for (const el in comp) t += MASS[el] * comp[el];
+  return t;
+}
+
+/* Equation: "2 H2 + O2 -> 2 H2O" */
+function parseEquation(raw) {
+  const s = String(raw).replace(/→|⟶|=>|-->|->|=/g, "→");
+  const sides = s.split("→");
+  if (sides.length !== 2) throw new Error("Put one arrow (->) or equals sign between the two sides.");
+  const side = (txt, isReactant) => txt.split(/\s\+\s|\+(?=\s*\d*\s*[A-Z(\[])/).map(t => {
+    t = t.trim();
+    if (!t) throw new Error("There is a + with nothing next to it.");
+    const m = /^(\d+)\s*(.*)$/.exec(t);
+    const coef = m ? parseInt(m[1], 10) : 1;
+    const formula = (m ? m[2] : t).trim();
+    if (coef < 1) throw new Error("A coefficient can't be zero.");
+    const comp = parseFormula(formula);
+    return { coef, formula, comp, mm: molarMass(comp), reactant: isReactant };
+  });
+  const species = side(sides[0], true).concat(side(sides[1], false));
+  const net = {};
+  for (const sp of species) for (const el in sp.comp)
+    net[el] = (net[el] || 0) + sp.coef * sp.comp[el] * (sp.reactant ? 1 : -1);
+  const left = {}, right = {};
+  for (const sp of species) for (const el in sp.comp) {
+    const tgt = sp.reactant ? left : right;
+    tgt[el] = (tgt[el] || 0) + sp.coef * sp.comp[el];
+  }
+  const off = Object.keys(net).filter(el => net[el] !== 0);
+  return { species, balanced: off.length === 0, off, left, right };
+}
+
+/* amounts: grams[i] for reactants (number or null). Returns per-species results. */
+function stoich(eq, grams) {
+  let limiting = -1, extent = Infinity;
+  eq.species.forEach((sp, i) => {
+    if (sp.reactant && grams[i] != null) {
+      const x = grams[i] / sp.mm / sp.coef;
+      if (x < extent) { extent = x; limiting = i; }
+    }
+  });
+  if (limiting < 0) throw new Error("Type the grams for at least one reactant.");
+  const given = eq.species.filter((sp, i) => sp.reactant && grams[i] != null).length;
+  const rows = eq.species.map((sp, i) => {
+    const mol = extent * sp.coef, g = mol * sp.mm;
+    const r = { formula: sp.formula, reactant: sp.reactant, mol, g, limiting: i === limiting && given > 1 };
+    if (sp.reactant && grams[i] != null) r.left = grams[i] - g;
+    return r;
+  });
+  return { rows, limiting, given };
+}
+
+/* ---- sig figs ---- */
+/* Reads a number as written. Returns {value, sf, sfMax, dp, ambiguous, zero} */
+function readNumber(raw) {
+  let s = String(raw).trim().replace(/,/g, "").replace(/\s+/g, "").replace(/−/g, "-");
+  s = s.replace(/[x×*]10\^?\(?([+-]?\d+)\)?$/i, "e$1");
+  const m = /^([+-]?)(\d*)(\.?)(\d*)(?:e([+-]?\d+))?$/i.exec(s);
+  if (!m || (!m[2] && !m[4])) throw new Error("\"" + raw + "\" doesn't look like a number.");
+  const intPart = m[2], hasDot = m[3] === ".", frac = m[4], exp = m[5] ? parseInt(m[5], 10) : 0;
+  const value = Number((m[1] || "") + (intPart || "0") + "." + (frac || "0") + "e" + exp);
+  const digits = (intPart + frac).replace(/^0+/, "");
+  const out = { value, dp: frac.length - exp, ambiguous: false, zero: value === 0, text: s };
+  if (out.zero) { out.sf = 0; out.sfMax = 0; return out; }
+  if (hasDot) { out.sf = out.sfMax = digits.length; }
+  else {
+    const core = digits.replace(/0+$/, "");
+    out.sfMax = digits.length; out.sf = core.length;
+    out.ambiguous = out.sf !== out.sfMax;
+  }
+  return out;
+}
+/* Round x to n sig figs and write it so the sig figs show. */
+function roundSig(x, n) {
+  if (x === 0) return "0";
+  const e = Math.floor(Math.log10(Math.abs(x))) - n + 1;
+  let r = Math.round(Number((Math.abs(x) / Math.pow(10, e)).toPrecision(14)));
+  let e2 = e;
+  if (String(r).length > n) { r = r / 10; e2 = e + 1; }   // 9.99 -> 10.0 case
+  const sign = x < 0 ? "-" : "";
+  const top = e2 + n - 1;                                   // power of ten of the first digit
+  if (e2 > 0 || top < -4) {                                  // needs scientific notation to show sig figs
+    const d = String(r);
+    return sign + d[0] + (n > 1 ? "." + d.slice(1) : "") + " × 10^" + top;
+  }
+  return sign + (r * Math.pow(10, e2)).toFixed(-e2);
+}
+function roundDp(x, dp) {
+  if (dp >= 0) {
+    const f = Math.pow(10, dp);
+    const r = Math.round(Number((Math.abs(x) * f).toPrecision(14))) / f;
+    return (x < 0 && r !== 0 ? "-" : "") + r.toFixed(dp);
+  }
+  const f = Math.pow(10, -dp);
+  const r = Math.round(Number((Math.abs(x) / f).toPrecision(14))) * f;
+  return (x < 0 && r !== 0 ? "-" : "") + String(r);
+}
+function sigOp(aRaw, op, bRaw) {
+  const a = readNumber(aRaw), b = readNumber(bRaw);
+  let exact;
+  if (op === "*") exact = a.value * b.value;
+  else if (op === "/") { if (b.value === 0) throw new Error("Can't divide by zero."); exact = a.value / b.value; }
+  else if (op === "+") exact = a.value + b.value;
+  else exact = a.value - b.value;
+  const res = { a, b, exact: Number(exact.toPrecision(12)), ambiguous: a.ambiguous || b.ambiguous };
+  if (op === "*" || op === "/") {
+    if (a.zero || b.zero) { res.answer = "0"; res.rule = "One number is zero."; return res; }
+    const n = Math.min(a.sf, b.sf);
+    res.answer = roundSig(exact, n);
+    res.rule = "Multiplying or dividing: keep the fewest sig figs (" + a.sf + " and " + b.sf + ", so " + n + ").";
+  } else {
+    // for a whole number with trailing zeros, the last certain place is the last non-zero digit
+    const place = n => n.ambiguous ? -(n.sfMax - n.sf) + Math.min(n.dp, 0) : n.dp;
+    const dp = Math.min(place(a), place(b));
+    res.answer = roundDp(exact, dp);
+    const name = dp > 0 ? dp + " decimal place" + (dp === 1 ? "" : "s") : dp === 0 ? "the ones place" : "the " + Math.pow(10, -dp) + "s place";
+    res.rule = "Adding or subtracting: keep the fewest decimal places (round to " + name + ").";
+  }
+  return res;
+}
+function fmt(x, n) {            // plain display to n sig figs, no sig-fig meaning
+  if (!isFinite(x)) return "?";
+  if (x === 0) return "0";
+  const a = Math.abs(x);
+  if (a >= 1e6 || a < 1e-4) return x.toExponential(n - 1).replace("e", " × 10^").replace("^+", "^");
+  return String(Number(x.toPrecision(n)));
+}
+function num(v) {
+  const s = String(v).trim().replace(/,/g, "");
+  if (s === "") return null;
+  const x = Number(s);
+  if (!isFinite(x)) throw new Error("\"" + v + "\" doesn't look like a number.");
+  return x;
+}
+/* ---------- END CORE ---------- */
+
+/* ---------- PAGE ---------- */
+if (typeof document !== "undefined") (function () {
+  const $ = id => document.getElementById(id);
+  function show(box, build) {
+    box.textContent = "";
+    try { build(box); }
+    catch (e) { add(box, "div", e.message, "warn"); }
+  }
+  function add(parent, tag, text, cls) {
+    const el = document.createElement(tag);
+    if (text != null) el.textContent = text;
+    if (cls) el.className = cls;
+    parent.appendChild(el);
+    return el;
+  }
+  function table(parent, heads, rows) {
+    const t = add(parent, "table"), hr = add(add(t, "thead"), "tr");
+    heads.forEach(h => add(hr, "th", h));
+    const tb = add(t, "tbody");
+    rows.forEach(r => { const tr = add(tb, "tr"); r.forEach(c => { const td = add(tr, "td"); if (c instanceof Node) td.appendChild(c); else td.textContent = c; }); });
+    return t;
+  }
+  function enter(ids, btn) { ids.forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") $(btn).click(); })); }
+
+  /* molar mass */
+  $("mmGo").addEventListener("click", () => show($("mmOut"), box => {
+    const comp = parseFormula($("mmFormula").value), mm = molarMass(comp);
+    add(box, "div", "Molar mass: " + mm.toFixed(2) + " g/mol", "big");
+    table(box, ["Element", "Atoms", "Atomic mass", "Mass in one mole (g)", "Percent by mass"],
+      Object.keys(comp).map(el => [el, comp[el], MASS[el], (MASS[el] * comp[el]).toFixed(3), (100 * MASS[el] * comp[el] / mm).toFixed(2) + "%"]));
+    const g = num($("mmGrams").value), mol = num($("mmMoles").value);
+    if (g != null) add(box, "div", fmt(g, 6) + " g  =  " + fmt(g / mm, 5) + " mol");
+    if (mol != null) add(box, "div", fmt(mol, 6) + " mol  =  " + fmt(mol * mm, 5) + " g");
+    if (g != null || mol != null) add(box, "div", "These converted values are not rounded for sig figs.", "hint");
+  }));
+  enter(["mmFormula", "mmGrams", "mmMoles"], "mmGo");
+
+  /* dilution */
+  $("dGo").addEventListener("click", () => show($("dOut"), box => {
+    const v = ["dM1", "dV1", "dM2", "dV2"].map(id => num($(id).value));
+    const blanks = v.filter(x => x == null).length;
+    if (blanks !== 1) throw new Error("Fill in exactly three boxes and leave one blank.");
+    if (v.some(x => x != null && x <= 0)) throw new Error("All values must be greater than zero.");
+    let [m1, v1, m2, v2] = v, what;
+    if (m1 == null) { m1 = m2 * v2 / v1; what = "Stock concentration M₁ = " + fmt(m1, 4); }
+    else if (v1 == null) { v1 = m2 * v2 / m1; what = "Stock volume V₁ = " + fmt(v1, 4); }
+    else if (m2 == null) { m2 = m1 * v1 / v2; what = "Final concentration M₂ = " + fmt(m2, 4); }
+    else { v2 = m1 * v1 / m2; what = "Final volume V₂ = " + fmt(v2, 4); }
+    add(box, "div", what, "big");
+    if (m2 > m1) add(box, "div", "The final concentration is higher than the stock. Dilution can only lower a concentration, so check the numbers.", "warn");
+    else if (v1 > v2) add(box, "div", "The stock volume is larger than the final volume. Check the numbers.", "warn");
+    else add(box, "div", "To make it: measure " + fmt(v1, 4) + " of stock, then add water until the total volume is " + fmt(v2, 4) + ". For acids, add the acid to most of the water first, never water to acid.", "hint");
+  }));
+  enter(["dM1", "dV1", "dM2", "dV2"], "dGo");
+
+  /* solution from a solid */
+  $("sGo").addEventListener("click", () => show($("sOut"), box => {
+    const comp = parseFormula($("sFormula").value), mm = molarMass(comp);
+    const M = num($("sM").value), V = num($("sV").value);
+    if (M == null || V == null || M <= 0 || V <= 0) throw new Error("Type a concentration and a volume, both greater than zero.");
+    const g = M * (V / 1000) * mm;
+    add(box, "div", "Weigh out " + fmt(g, 4) + " g", "big");
+    add(box, "div", "Molar mass " + mm.toFixed(2) + " g/mol. Dissolve the solid in less water than the final volume, then add water until the total volume is " + fmt(V, 4) + " mL.", "hint");
+  }));
+  enter(["sFormula", "sM", "sV"], "sGo");
+
+  /* stoichiometry */
+  let eq = null, gramInputs = [];
+  $("stGo").addEventListener("click", () => {
+    eq = null; $("stWork").classList.add("hidden"); $("stRes").textContent = "";
+    show($("stOut"), box => {
+      const e = parseEquation($("stEq").value);
+      if (!e.balanced) {
+        add(box, "div", "Not balanced.", "warn");
+        table(box, ["Element", "Atoms on the left", "Atoms on the right"], e.off.map(el => [el, e.left[el] || 0, e.right[el] || 0]));
+        return;
+      }
+      add(box, "div", "Balanced.", "good");
+      eq = e;
+      const host = $("stTable"); host.textContent = "";
+      gramInputs = e.species.map(sp => {
+        const inp = document.createElement("input");
+        inp.type = "text"; inp.inputMode = "decimal";
+        inp.setAttribute("aria-label", (sp.reactant ? "Grams you have of " : "Grams you actually got of ") + sp.formula);
+        inp.addEventListener("keydown", ev => { if (ev.key === "Enter") $("stCalc").click(); });
+        return inp;
+      });
+      table(host, ["Substance", "Side", "Coefficient", "Molar mass (g/mol)", "Grams you have (reactant) or actually got (product)"],
+        e.species.map((sp, i) => [sp.formula, sp.reactant ? "Reactant" : "Product", sp.coef, sp.mm.toFixed(2), gramInputs[i]]));
+      $("stWork").classList.remove("hidden");
+    });
+  });
+  enter(["stEq"], "stGo");
+  $("stCalc").addEventListener("click", () => show($("stRes"), box => {
+    if (!eq) throw new Error("Check the equation first.");
+    const vals = gramInputs.map(inp => num(inp.value));
+    if (vals.some(x => x != null && x < 0)) throw new Error("Grams can't be negative.");
+    const res = stoich(eq, vals.map((x, i) => eq.species[i].reactant ? x : null));
+    table(box, ["Substance", "Moles that react or form", "Grams that react or form", "Notes"], res.rows.map((r, i) => {
+      const notes = [];
+      if (r.limiting) notes.push("Limiting reactant");
+      if (r.left != null && res.given > 1 && !r.limiting) notes.push(fmt(r.left, 4) + " g left over");
+      if (r.reactant && r.left == null) notes.push("Need at least this much");
+      if (!r.reactant) {
+        notes.push("Most you can make (theoretical yield)");
+        if (vals[i] != null) notes.push("Percent yield " + fmt(100 * vals[i] / r.g, 4) + "%" + (vals[i] > r.g ? " (over 100%: check the numbers)" : ""));
+      }
+      return [r.formula, fmt(r.mol, 4), fmt(r.g, 4), notes.join(". ")];
+    }));
+    add(box, "div", "Values are shown to 4 digits and are not rounded for sig figs.", "hint");
+  }));
+
+  /* sig figs */
+  function sfWords(n) {
+    if (n.zero) return "This is zero, so sig figs don't apply in the usual way.";
+    if (n.ambiguous) return "At least " + n.sf + " sig fig" + (n.sf === 1 ? "" : "s") + ". The zeros at the end of a whole number with no decimal point are unclear, so it could be read as up to " + n.sfMax + ". Scientific notation or a decimal point removes the doubt.";
+    return n.sf + " sig fig" + (n.sf === 1 ? "" : "s") + ".";
+  }
+  $("sfGo").addEventListener("click", () => show($("sfOut"), box => {
+    const n = readNumber($("sfNum").value);
+    add(box, "div", sfWords(n), "big");
+    const k = num($("sfN").value);
+    if (k != null) {
+      if (!Number.isInteger(k) || k < 1 || k > 12) throw new Error("The number of sig figs to round to must be a whole number from 1 to 12.");
+      add(box, "div", "Rounded to " + k + " sig fig" + (k === 1 ? "" : "s") + ": " + roundSig(n.value, k));
+    }
+  }));
+  enter(["sfNum", "sfN"], "sfGo");
+  $("sfCalc").addEventListener("click", () => show($("sfRes"), box => {
+    const r = sigOp($("sfA").value, $("sfOp").value, $("sfB").value);
+    add(box, "div", "Answer: " + r.answer, "big");
+    add(box, "div", "Calculator value: " + fmt(r.exact, 10));
+    add(box, "div", r.rule, "hint");
+    if (r.ambiguous) add(box, "div", "One of the numbers is a whole number ending in zeros with no decimal point. Those zeros were treated as not significant.", "warn");
+  }));
+  enter(["sfA", "sfB"], "sfCalc");
+})();
+if (typeof module !== "undefined") module.exports = { parseFormula, molarMass, parseEquation, stoich, readNumber, roundSig, roundDp, sigOp, fmt };
+</script>
+</body>
+</html>

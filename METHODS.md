@@ -17,7 +17,10 @@ Every method carries one of three marks:
 | Method | Mark | What it will cover |
 |---|---|---|
 | Lab worksheet design standard | Safe (built first) | A standard for lab worksheets that are less wordy, well spaced and easy to grade. Delivered as an AI skill with a worked example built on an invented lab. |
-| Using AI with student work | Hold back | Not shared for now. |
+| Using AI with student work | Needs care (built: `skills/lab-report-feedback/`) | An AI skill that reads a student's lab writeup next to the teacher's own expected answers and writes a line-by-line report for the teacher. It never gives a grade. Names are removed first, and the example uses invented student work. |
+| Sub plans from a simulation | Safe (built: `skills/sub-plan-builder/`) | An AI skill that turns a computer simulation and a topic into a plan a substitute with no chemistry background can run, with a paper backup. |
+| Offline teacher tools | Safe (built: `teacher-tools/`) | One-file tools that work with no internet: a chemistry calculation checker, a lab prep calculator, and a seating chart and lab group maker. |
+| Explaining the toolkit to school leaders | Safe (built: `guides/admin-summary.md`) | A one-page summary of what this is and how it stays safe. |
 | Periodic table display with real element samples | Safe | A build guide for a wall or cabinet display that holds real element samples: planning, sourcing, safe storage and labeling. |
 | Running a faculty AI workshop | Safe (built: `guides/faculty-ai-workshop.md`) | How to plan and run a hands-on AI session for colleagues: structure, live demonstrations, common worries and follow-up. |
 

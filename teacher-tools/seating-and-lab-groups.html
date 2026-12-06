@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  PRIVACY LOCK
+  The line below tells the browser that this page may not load or send
+  anything over the internet: no web requests, no images, no fonts,
+  no forms. The browser enforces this, not the page's own code.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Seating Chart and Lab Group Maker</title>
+<!--
+  Seating Chart and Lab Group Maker
+  For teachers. Personal project. Not affiliated with or endorsed by any school.
+  Copyright 2026 Andrew Irvine. Licensed under the Apache License, Version 2.0.
+
+  Everything happens inside this one file, on your own computer.
+  There is no outside code and no web address anywhere in this file.
+-->
+<style>
+:root {
+  --bg: #f6f5f1; --card: #ffffff; --ink: #1d232a; --muted: #5b6570;
+  --line: #d9d6cc; --accent: #1f6f5c; --accent-ink: #ffffff;
+  --mark: #fde7a6; --mark-ink: #4a3b00; --warn: #8a3b12; --warn-bg: #fdeee4;
+  --ok: #1f6f5c; --ok-bg: #e3f3ec; --field: #fbfbf9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15191d; --card: #1e2429; --ink: #e8eaec; --muted: #a2abb3;
+    --line: #333c44; --accent: #5cc3a4; --accent-ink: #0d1a16;
+    --mark: #5a4a12; --mark-ink: #ffeaa8; --warn: #ffb48a; --warn-bg: #3a2418;
+    --ok: #7ad8b9; --ok-bg: #173229; --field: #182025;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-size: 1.7rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+h3 { font-size: 1rem; margin: 14px 0 4px; }
+.sub { color: var(--muted); margin: 0 0 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 16px 0; }
+.lock { display: flex; gap: 14px; align-items: flex-start; background: var(--ok-bg); border-color: transparent; }
+.lock .icon { font-size: 1.8rem; line-height: 1; }
+.lock p { margin: 2px 0; }
+.hint { color: var(--muted); font-size: .92rem; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-top: 10px; }
+.row label { display: flex; flex-direction: column; font-size: .92rem; color: var(--muted); gap: 2px; }
+input[type=text], input[type=number], select, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--field); color: var(--ink); }
+input[type=text], input[type=number] { width: 150px; }
+input.wide { width: min(100%, 420px); }
+input.small { width: 90px; }
+textarea { width: 100%; min-height: 140px; font: 15px/1.5 ui-monospace, Consolas, monospace; resize: vertical; }
+button, .filebtn { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+  padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+button.ghost, .filebtn { background: transparent; color: var(--accent); }
+button.mini { padding: 2px 10px; font-size: .9rem; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.filebtn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.out { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--field); border: 1px solid var(--line); }
+.out:empty { display: none; }
+.out .big { font-size: 1.25rem; font-weight: 600; }
+.warn { color: var(--warn); background: var(--warn-bg); padding: 6px 10px; border-radius: 8px; margin-top: 8px; }
+.good { color: var(--ok); background: var(--ok-bg); padding: 6px 10px; border-radius: 8px; margin-top: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; margin-top: 8px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td input[type=text], td input[type=number] { width: 100%; min-width: 70px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+nav a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; text-decoration: none; background: var(--card); }
+a { color: var(--accent); }
+details summary { cursor: pointer; color: var(--accent); }
+footer { color: var(--muted); font-size: .88rem; margin-top: 30px; }
+.hidden { display: none; }
+.tabs { display: flex; gap: 8px; margin-top: 4px; }
+.tabs button[aria-selected=false] { background: transparent; color: var(--accent); }
+.room { margin-top: 12px; }
+.front { text-align: center; border: 1px dashed var(--line); border-radius: 8px; padding: 6px; color: var(--muted); margin-bottom: 10px; }
+.grid { display: grid; gap: 8px; }
+.seat { min-height: 54px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); color: var(--ink);
+  padding: 6px; text-align: center; font-size: .95rem; cursor: pointer; overflow-wrap: anywhere; }
+.seat.empty { color: var(--muted); border-style: dashed; }
+.seat.picked { outline: 3px solid var(--accent); background: var(--mark); color: var(--mark-ink); }
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 12px; }
+.group { border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--field); }
+.group h3 { margin: 0 0 6px; }
+.group .seat { min-height: 0; display: block; width: 100%; margin: 4px 0; text-align: left; }
+@media print {
+  body { background: #fff; color: #000; }
+  .noprint, .lock, button:not(.seat), .filebtn, .tabs { display: none !important; }
+  .card { border: none; padding: 0; margin: 0; }
+  .seat { border: 1px solid #555; background: #fff; color: #000; }
+  .seat.picked { outline: none; background: #fff; color: #000; }
+  .group { break-inside: avoid; border: 1px solid #555; }
+}
+
+</style>
+</head>
+<body>
+<main>
+  <h1 class="noprint">Seating Chart and Lab Group Maker</h1>
+  <p class="sub noprint">For teachers. Personal project. Not affiliated with or endorsed by any school.<br>
+  Paste a class list, then make a seating chart or lab groups. You can keep certain students apart, seat some near the front, and swap anyone by hand.</p>
+
+  <section class="card lock noprint" aria-label="Privacy lock">
+    <div class="icon" aria-hidden="true">🔒</div>
+    <div>
+      <p><b>Your class list never leaves this computer.</b></p>
+      <p class="hint">This page is one file that runs in your browser with no internet needed. A built-in lock stops the browser from loading or sending anything online. The page keeps nothing: close the tab and the names are gone, unless you press "Save to a file", which saves to your own computer.</p>
+      <details>
+        <summary>How can I check this myself?</summary>
+        <ul class="hint">
+          <li><b>Turn off Wi-Fi</b> (or unplug the network cable), then use this page. It works exactly the same.</li>
+          <li><b>Read the file.</b> Open it in Notepad. Near the top is the "PRIVACY LOCK" line. There is no outside code and no web address anywhere in it.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="card noprint">
+    <h2>1. Class list</h2>
+    <p class="hint">One student per line. You can paste a whole list.</p>
+    <textarea id="roster" spellcheck="false" aria-label="Class list, one student per line"></textarea>
+    <div class="row">
+      <label class="filebtn">Open a class list (.txt or .csv)<input type="file" id="rosterFile" accept=".txt,.csv,text/plain,text/csv"></label>
+      <button type="button" class="ghost" id="example">Try made-up names</button>
+      <label class="filebtn">Open a saved chart<input type="file" id="open" accept=".json,application/json"></label>
+      <button type="button" class="ghost" id="clear">Clear everything</button>
+    </div>
+    <div id="rosterMsg" role="status"></div>
+  </section>
+
+  <section class="card noprint">
+    <h2>2. Rules <span class="hint">(optional)</span></h2>
+    <h3>Keep apart</h3>
+    <p class="hint">One pair per line with a slash between the two names, like <i>Zephyr Quillon / Tavish Brindle</i>. In a seating chart they will not sit next to each other. In lab groups they will not share a group.</p>
+    <textarea id="apart" spellcheck="false" style="min-height:80px" aria-label="Pairs to keep apart"></textarea>
+    <h3>Seat near the front</h3>
+    <p class="hint">One name per line. Used for seating charts only.</p>
+    <textarea id="frontList" spellcheck="false" style="min-height:80px" aria-label="Students to seat near the front"></textarea>
+    <p class="hint">These rules can be sensitive. They stay on this page and are never printed or copied with the chart. "Save to a file" does include them, so keep that file private.</p>
+  </section>
+
+  <section class="card">
+    <h2 class="noprint">3. Make it</h2>
+    <div class="tabs noprint" role="tablist">
+      <button type="button" role="tab" id="tabSeat" aria-selected="true">Seating chart</button>
+      <button type="button" role="tab" id="tabGroup" aria-selected="false">Lab groups</button>
+    </div>
+
+    <div id="seatPane">
+      <div class="row noprint">
+        <label>Rows of seats<input type="text" class="small" id="rows" inputmode="numeric" value="5"></label>
+        <label>Seats in each row<input type="text" class="small" id="cols" inputmode="numeric" value="6"></label>
+        <button type="button" id="makeSeats">Make a seating chart</button>
+      </div>
+      <div id="seatMsg" role="status"></div>
+      <div id="seatOut" class="room hidden">
+        <h2 id="seatTitle"></h2>
+        <div class="front">Front of the room</div>
+        <div class="grid" id="seatGrid"></div>
+      </div>
+    </div>
+
+    <div id="groupPane" class="hidden">
+      <div class="row noprint">
+        <label>Students in a group<input type="text" class="small" id="gSize" inputmode="numeric" value="2"></label>
+        <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="noRepeat" checked> Try not to repeat partners from the groups shown now</label>
+        <button type="button" id="makeGroups">Make lab groups</button>
+      </div>
+      <div id="groupMsg" role="status"></div>
+      <div id="groupOut" class="hidden">
+        <h2 id="groupTitle"></h2>
+        <div class="groups" id="groupGrid"></div>
+      </div>
+    </div>
+
+    <p class="hint noprint" id="swapHint">To swap two students by hand, click one, then click the other.</p>
+    <div class="row noprint">
+      <label>Title for the printout<input type="text" class="wide" id="title" autocomplete="off" placeholder="For example: Period label, date"></label>
+    </div>
+    <div class="row noprint">
+      <button type="button" class="ghost" id="print">Print</button>
+      <button type="button" class="ghost" id="copy">Copy as text</button>
+      <button type="button" class="ghost" id="save">Save to a file</button>
+    </div>
+    <div id="actMsg" role="status" class="noprint"></div>
+  </section>
+
+  <footer class="noprint">
+    Copyright 2026 Andrew Irvine. Apache-2.0 license. For teachers. Personal project. Not affiliated with or endorsed by any school.
+  </footer>
+</main>
+<script>
+"use strict";
+/* ---------- CORE (no page access; can be tested on its own) ---------- */
+function parseRoster(text) {
+  const seen = new Set(), names = [], dupes = [];
+  String(text).split(/\r?\n/).forEach(line => {
+    const name = line.replace(/^﻿/, "").replace(/^["'\s]+|["'\s]+$/g, "").replace(/\s+/g, " ");
+    if (!name) return;
+    const key = name.toLowerCase();
+    if (seen.has(key)) { dupes.push(name); return; }
+    seen.add(key); names.push(name);
+  });
+  return { names, dupes };
+}
+/* Find the roster index for what the teacher typed: exact match, else the only name that contains it. */
+function findName(names, typed) {
+  const t = typed.trim().replace(/\s+/g, " ").toLowerCase();
+  if (!t) return -1;
+  let i = names.findIndex(n => n.toLowerCase() === t);
+  if (i >= 0) return i;
+  const hits = names.map((n, k) => n.toLowerCase().split(/[\s,]+/).includes(t) || n.toLowerCase().includes(t) ? k : -1).filter(k => k >= 0);
+  return hits.length === 1 ? hits[0] : -1;
+}
+function parsePairs(text, names) {
+  const pairs = [], problems = [];
+  String(text).split(/\r?\n/).forEach(line => {
+    if (!line.trim()) return;
+    const parts = line.split("/");
+    if (parts.length !== 2) { problems.push(line.trim() + " (use one slash between two names)"); return; }
+    const a = findName(names, parts[0]), b = findName(names, parts[1]);
+    if (a < 0 || b < 0 || a === b) { problems.push(line.trim() + " (can't match both names to the class list)"); return; }
+    pairs.push([a, b]);
+  });
+  return { pairs, problems };
+}
+function parseList(text, names) {
+  const idx = [], problems = [];
+  String(text).split(/\r?\n/).forEach(line => {
+    if (!line.trim()) return;
+    const i = findName(names, line);
+    if (i < 0) problems.push(line.trim() + " (can't match to the class list)");
+    else if (!idx.includes(i)) idx.push(i);
+  });
+  return { idx, problems };
+}
+function shuffle(arr, rnd) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/* Seating. Returns {seats: array rows*cols of roster index or -1, unmet: [[a,b],...], frontRows} */
+function makeSeating(n, rows, cols, frontIdx, apart, rnd) {
+  rnd = rnd || Math.random;
+  if (n > rows * cols) throw new Error("There are " + n + " students but only " + rows * cols + " seats. Add rows or seats.");
+  const front = new Set(frontIdx);
+  const next = Array.from({ length: n }, () => []);
+  apart.forEach(([a, b]) => { next[a].push(b); next[b].push(a); });
+  const adjacent = (p, q) => Math.abs(Math.floor(p / cols) - Math.floor(q / cols)) <= 1 && Math.abs(p % cols - q % cols) <= 1;
+  const frontRows = Math.max(1, Math.ceil(front.size / cols));
+  function costOf(pos, who) {            // cost tied to one student sitting at pos
+    let c = 0;
+    if (front.has(who)) c += Math.max(0, Math.floor(pos / cols) - (frontRows - 1)) * 3;
+    return c;
+  }
+  function total(posOf) {
+    let c = 0;
+    for (let s = 0; s < n; s++) c += costOf(posOf[s], s);
+    apart.forEach(([a, b]) => { if (adjacent(posOf[a], posOf[b])) c += 10; });
+    return c;
+  }
+  let best = null, bestCost = Infinity;
+  for (let attempt = 0; attempt < 12 && bestCost > 0; attempt++) {
+    const order = shuffle(Array.from({ length: n }, (_, i) => i), rnd);
+    order.sort((a, b) => (front.has(b) ? 1 : 0) - (front.has(a) ? 1 : 0));   // front students first, still random among themselves
+    const posOf = new Array(n);
+    order.forEach((s, p) => { posOf[s] = p; });
+    let cost = total(posOf);
+    for (let it = 0; it < 3000 && cost > 0 && n > 1; it++) {
+      const a = Math.floor(rnd() * n); let b = Math.floor(rnd() * (n - 1)); if (b >= a) b++;
+      [posOf[a], posOf[b]] = [posOf[b], posOf[a]];
+      const c2 = total(posOf);
+      if (c2 <= cost) cost = c2; else [posOf[a], posOf[b]] = [posOf[b], posOf[a]];
+    }
+    if (cost < bestCost) { bestCost = cost; best = posOf.slice(); }
+  }
+  const seats = new Array(rows * cols).fill(-1);
+  best.forEach((p, s) => { seats[p] = s; });
+  return { seats, unmet: seatingUnmet(seats, cols, apart), frontRows };
+}
+function seatingUnmet(seats, cols, apart) {
+  const posOf = {}; seats.forEach((s, p) => { if (s >= 0) posOf[s] = p; });
+  return apart.filter(([a, b]) => posOf[a] != null && posOf[b] != null &&
+    Math.abs(Math.floor(posOf[a] / cols) - Math.floor(posOf[b] / cols)) <= 1 && Math.abs(posOf[a] % cols - posOf[b] % cols) <= 1);
+}
+/* Groups. prev = array of groups (arrays of roster indexes) to avoid repeating. Returns {groups, unmet, repeats} */
+function makeGroups(n, size, apart, prev, rnd) {
+  rnd = rnd || Math.random;
+  if (n < 2) throw new Error("Add at least two students to the class list.");
+  if (size < 2) throw new Error("A group needs at least 2 students.");
+  const count = Math.max(1, Math.ceil(n / size));
+  const key = (a, b) => a < b ? a + "," + b : b + "," + a;
+  const bad = new Map();
+  (prev || []).forEach(g => g.forEach((a, i) => g.slice(i + 1).forEach(b => bad.set(key(a, b), 1))));
+  apart.forEach(([a, b]) => bad.set(key(a, b), 100));
+  let best = null, bestCost = Infinity;
+  for (let attempt = 0; attempt < 12 && bestCost > 0; attempt++) {
+    const order = shuffle(Array.from({ length: n }, (_, i) => i), rnd);
+    const gOf = new Array(n);
+    order.forEach((s, p) => { gOf[s] = p % count; });
+    const total = () => { let c = 0; bad.forEach((w, k) => { const [a, b] = k.split(",").map(Number); if (a < n && b < n && gOf[a] === gOf[b]) c += w; }); return c; };
+    let cost = total();
+    for (let it = 0; it < 3000 && cost > 0; it++) {
+      const a = Math.floor(rnd() * n); let b = Math.floor(rnd() * (n - 1)); if (b >= a) b++;
+      if (gOf[a] === gOf[b]) continue;
+      [gOf[a], gOf[b]] = [gOf[b], gOf[a]];
+      const c2 = total();
+      if (c2 <= cost) cost = c2; else [gOf[a], gOf[b]] = [gOf[b], gOf[a]];
+    }
+    if (cost < bestCost) { bestCost = cost; best = gOf.slice(); }
+  }
+  const groups = Array.from({ length: count }, () => []);
+  best.forEach((g, s) => groups[g].push(s));
+  return Object.assign({ groups }, groupIssues(groups, apart, prev));
+}
+function groupIssues(groups, apart, prev) {
+  const gOf = {}; groups.forEach((g, i) => g.forEach(s => { gOf[s] = i; }));
+  const unmet = apart.filter(([a, b]) => gOf[a] != null && gOf[a] === gOf[b]);
+  let repeats = 0;
+  (prev || []).forEach(g => g.forEach((a, i) => g.slice(i + 1).forEach(b => { if (gOf[a] != null && gOf[a] === gOf[b]) repeats++; })));
+  return { unmet, repeats };
+}
+/* ---------- END CORE ---------- */
+
+if (typeof document !== "undefined") (function () {
+  const $ = id => document.getElementById(id);
+  const EXAMPLE = ["Zephyr Quillon", "Tavish Brindle", "Odalys Fenwick", "Calloway Thrush", "Marigold Pennant", "Ignatius Vale",
+    "Saffron Lockett", "Peregrine Moss", "Juniper Halloran", "Caspian Rookwood", "Wren Castellane", "Lysander Pike",
+    "Clementine Ashby", "Thaddeus Marlowe", "Ottilie Greaves", "Barnaby Quist", "Isolde Fairweather", "Leopold Tansy",
+    "Persephone Dunmore", "Ambrose Kettle", "Tamsin Holloway", "Evander Brisk", "Beatrix Nightingale", "Florian Wexley"];
+  let names = [], apart = [], seats = null, cols = 0, rows = 0, groups = null, picked = null, mode = "seat";
+
+  function say(id, text, cls) { const m = $(id); m.textContent = ""; m.className = text ? cls : ""; if (text) text.split("\n").forEach(t => { const d = document.createElement("div"); d.textContent = t; m.appendChild(d); }); }
+  function whole(id, word, min, max) {
+    const x = Number($(id).value.trim());
+    if (!Number.isInteger(x) || x < min || x > max) throw new Error("The " + word + " must be a whole number from " + min + " to " + max + ".");
+    return x;
+  }
+  function readInputs() {
+    const r = parseRoster($("roster").value);
+    names = r.names;
+    if (!names.length) throw new Error("Add your class list first.");
+    const p = parsePairs($("apart").value, names), f = parseList($("frontList").value, names);
+    apart = p.pairs;
+    const notes = [];
+    if (r.dupes.length) notes.push("These names appear twice and were used once: " + r.dupes.join(", ") + ". If two students share a name, add an initial to tell them apart.");
+    p.problems.concat(f.problems).forEach(x => notes.push("Rule skipped: " + x));
+    return { front: f.idx, notes };
+  }
+  function pairNames(list) { return list.map(([a, b]) => names[a] + " and " + names[b]).join("; "); }
+
+  function seatButton(text, empty) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "seat" + (empty ? " empty" : ""); b.textContent = text;
+    return b;
+  }
+  function drawSeats() {
+    const grid = $("seatGrid"); grid.textContent = "";
+    grid.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0, 1fr))";
+    seats.forEach((s, p) => {
+      const b = seatButton(s >= 0 ? names[s] : "empty", s < 0);
+      b.setAttribute("aria-label", "Row " + (Math.floor(p / cols) + 1) + ", seat " + (p % cols + 1) + ": " + (s >= 0 ? names[s] : "empty"));
+      if (picked === p) b.classList.add("picked");
+      b.addEventListener("click", () => {
+        if (picked == null) picked = p;
+        else { [seats[picked], seats[p]] = [seats[p], seats[picked]]; picked = null; seatNotes([]); }
+        drawSeats();
+      });
+      grid.appendChild(b);
+    });
+    $("seatTitle").textContent = $("title").value.trim();
+    $("seatOut").classList.remove("hidden");
+  }
+  function seatNotes(notes) {
+    const un = seatingUnmet(seats, cols, apart);
+    const lines = notes.slice();
+    if (un.length) lines.push("Still next to each other: " + pairNames(un) + ". Try again, add seats, or swap by hand.");
+    say("seatMsg", lines.join("\n"), un.length || notes.length ? "warn noprint" : "");
+    if (!lines.length && apart.length) say("seatMsg", "All keep-apart rules are met.", "good noprint");
+  }
+  function drawGroups() {
+    const grid = $("groupGrid"); grid.textContent = "";
+    groups.forEach((g, gi) => {
+      const box = document.createElement("div"); box.className = "group";
+      const h = document.createElement("h3"); h.textContent = "Group " + (gi + 1); box.appendChild(h);
+      g.forEach((s, si) => {
+        const b = seatButton(names[s], false);
+        if (picked && picked[0] === gi && picked[1] === si) b.classList.add("picked");
+        b.addEventListener("click", () => {
+          if (!picked) picked = [gi, si];
+          else { const [g2, s2] = picked; [groups[g2][s2], groups[gi][si]] = [groups[gi][si], groups[g2][s2]]; picked = null; groupNotes([], 0); }
+          drawGroups();
+        });
+        box.appendChild(b);
+      });
+      grid.appendChild(box);
+    });
+    $("groupTitle").textContent = $("title").value.trim();
+    $("groupOut").classList.remove("hidden");
+  }
+  function groupNotes(notes, repeats) {
+    const un = groupIssues(groups, apart, null).unmet;
+    const lines = notes.slice();
+    if (un.length) lines.push("Still in the same group: " + pairNames(un) + ". Try again or swap by hand.");
+    if (repeats) lines.push(repeats + " pair" + (repeats === 1 ? "" : "s") + " from the last groups could not be split up.");
+    say("groupMsg", lines.join("\n"), lines.length ? "warn noprint" : "");
+    if (!lines.length && apart.length) say("groupMsg", "All keep-apart rules are met.", "good noprint");
+  }
+
+  $("makeSeats").addEventListener("click", () => {
+    try {
+      const inp = readInputs();
+      rows = whole("rows", "number of rows", 1, 20); cols = whole("cols", "number of seats in each row", 1, 20);
+      const r = makeSeating(names.length, rows, cols, inp.front, apart);
+      seats = r.seats; picked = null; drawSeats(); seatNotes(inp.notes);
+    } catch (e) { say("seatMsg", e.message, "warn noprint"); }
+  });
+  $("makeGroups").addEventListener("click", () => {
+    try {
+      const sameClass = groups && groups.flat().length === parseRoster($("roster").value).names.length;
+      const prev = $("noRepeat").checked && sameClass ? groups.map(g => g.slice()) : null;
+      const inp = readInputs();
+      const size = whole("gSize", "group size", 2, 12);
+      const r = makeGroups(names.length, size, apart, prev);
+      groups = r.groups; picked = null; drawGroups(); groupNotes(inp.notes, r.repeats);
+    } catch (e) { say("groupMsg", e.message, "warn noprint"); }
+  });
+  function setMode(m) {
+    mode = m; picked = null;
+    $("tabSeat").setAttribute("aria-selected", m === "seat"); $("tabGroup").setAttribute("aria-selected", m === "group");
+    $("seatPane").classList.toggle("hidden", m !== "seat"); $("groupPane").classList.toggle("hidden", m !== "group");
+    if (m === "seat" && seats) drawSeats(); if (m === "group" && groups) drawGroups();
+  }
+  $("tabSeat").addEventListener("click", () => setMode("seat"));
+  $("tabGroup").addEventListener("click", () => setMode("group"));
+  $("title").addEventListener("input", () => { $("seatTitle").textContent = $("groupTitle").textContent = $("title").value.trim(); });
+
+  function asText() {
+    const t = $("title").value.trim(), out = t ? [t, ""] : [];
+    if (mode === "seat") {
+      if (!seats) throw new Error("Make a seating chart first.");
+      out.push("Front of the room");
+      for (let r = 0; r < rows; r++) out.push(seats.slice(r * cols, (r + 1) * cols).map(s => s >= 0 ? names[s] : "(empty)").join("\t"));
+    } else {
+      if (!groups) throw new Error("Make lab groups first.");
+      groups.forEach((g, i) => out.push("Group " + (i + 1) + ": " + g.map(s => names[s]).join(", ")));
+    }
+    return out.join("\n");
+  }
+  $("print").addEventListener("click", () => { try { asText(); say("actMsg", "", ""); window.print(); } catch (e) { say("actMsg", e.message, "warn"); } });
+  $("copy").addEventListener("click", () => {
+    try {
+      const text = asText();
+      const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy"); ta.remove();
+      say("actMsg", ok ? "Copied. Paste it into a document or spreadsheet." : "Your browser blocked copying. Use Print instead.", ok ? "good" : "warn");
+    } catch (e) { say("actMsg", e.message, "warn"); }
+  });
+  $("save").addEventListener("click", () => {
+    try {
+      if (!seats && !groups) throw new Error("Make a seating chart or lab groups first.");
+      const data = { kind: "seating-chart", version: 1, title: $("title").value, roster: $("roster").value, apart: $("apart").value,
+        front: $("frontList").value, rows, cols, names, seats, groups };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+      const a = document.createElement("a"); a.href = url; a.download = "seating-chart.json";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      say("actMsg", "Saved to your Downloads folder as seating-chart.json. The file holds your class list and rules, so keep it somewhere private.", "good");
+    } catch (e) { say("actMsg", e.message, "warn"); }
+  });
+  function readFile(inputEl, done) {
+    inputEl.addEventListener("change", ev => {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { done(String(r.result)); ev.target.value = ""; }; r.readAsText(f);
+    });
+  }
+  readFile($("rosterFile"), text => { $("roster").value = text.trim(); say("rosterMsg", "Class list opened. If it has extra columns, delete them so each line is one name.", "good"); });
+  readFile($("open"), text => {
+    try {
+      const d = JSON.parse(text);
+      if (!d || d.kind !== "seating-chart" || !Array.isArray(d.names)) throw new Error("x");
+      const okIdx = v => Number.isInteger(v) && v >= -1 && v < d.names.length;
+      $("roster").value = String(d.roster || ""); $("apart").value = String(d.apart || ""); $("frontList").value = String(d.front || ""); $("title").value = String(d.title || "");
+      names = d.names.map(String); apart = parsePairs($("apart").value, names).pairs;
+      seats = Array.isArray(d.seats) && d.seats.every(okIdx) && d.seats.length === d.rows * d.cols ? d.seats : null;
+      groups = Array.isArray(d.groups) && d.groups.every(g => Array.isArray(g) && g.every(okIdx)) ? d.groups : null;
+      rows = d.rows | 0; cols = d.cols | 0; if (seats) { $("rows").value = rows; $("cols").value = cols; }
+      picked = null; setMode(seats ? "seat" : "group");
+      say("rosterMsg", "Saved chart opened.", "good");
+    } catch (e) { say("rosterMsg", "That file is not a chart saved from this page.", "warn"); }
+  });
+  $("example").addEventListener("click", () => {
+    $("roster").value = EXAMPLE.join("\n"); $("apart").value = "Zephyr Quillon / Tavish Brindle\nWren Castellane / Lysander Pike";
+    $("frontList").value = "Ottilie Greaves\nBarnaby Quist";
+    say("rosterMsg", "Made-up names are loaded. Press \"Make a seating chart\".", "good");
+  });
+  $("clear").addEventListener("click", () => {
+    ["roster", "apart", "frontList", "title"].forEach(id => { $(id).value = ""; });
+    names = []; apart = []; seats = null; groups = null; picked = null;
+    ["seatOut", "groupOut"].forEach(id => $(id).classList.add("hidden"));
+    ["rosterMsg", "seatMsg", "groupMsg", "actMsg"].forEach(id => say(id, "", ""));
+  });
+})();
+if (typeof module !== "undefined") module.exports = { parseRoster, parsePairs, parseList, findName, makeSeating, makeGroups, seatingUnmet, groupIssues };
+</script>
+</body>
+</html>
