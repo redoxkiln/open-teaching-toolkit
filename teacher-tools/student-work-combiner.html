@@ -38,7 +38,7 @@
 <body>
 <main>
   <h1>Student Work Combiner</h1>
-  <p class="sub">Turns a bulk download of student work (a zip with one folder per student) into one PDF, with each student's name on every page. The first page of each student gets a large "Name:" line taken from their folder name, so the Student Privacy Redactor can find where each student starts.</p>
+  <p class="sub">Turns a bulk download of student work (a zip with one folder per student) into one PDF, with each student's name on every page. The first page of each student gets a large "Name:" line taken from their folder name, and the PDF carries a hidden page map (who owns which pages), so the Student Privacy Redactor can sort the pages without guessing.</p>
 
   <label class="drop" id="zipDrop">
     <b id="zipLabel">1. Drop the download .zip here, or click to pick it</b>
@@ -5359,6 +5359,7 @@ $[+($^+%*%*#*[*)%](=*,$[+($^+%*)+((%*,*#+$*#*%+(*)+$)%+!*#*%*;*^*+%]**+)*^*%+(*;
 "use strict";
 const IMAGE_EXTS = new Set(["jpg","jpeg","png","bmp","gif","webp"]);
 const REVISION_RE = /^revision\s*(\d+)/i;
+const PAGE_MAP_MARK = "Student Work Combiner page map 1";
 const JUNK = new Set(["__macosx",".ds_store","thumbs.db","desktop.ini"]);
 
 const naturalCompare = (a, b) => a.localeCompare(b, undefined, {numeric:true, sensitivity:"base"});
@@ -5568,7 +5569,7 @@ async function combine(zipData, rosterText, opts, progress) {
 
   const out = await PDFDocument.create();
   const font = await out.embedFont(StandardFonts.Helvetica);
-  const rows = [], problems = [], marks = [];
+  const rows = [], problems = [], marks = [], pageMap = [];
 
   for (let si = 0; si < order.length; si++) {
     const folder = order[si];
@@ -5582,6 +5583,7 @@ async function combine(zipData, rosterText, opts, progress) {
       catch (e) { problems.push(name + ": skipped '" + fname + "' - " + e.message); }
     }
     const added = out.getPageCount() - start;
+    const fileCount = files.length;
     if (!added) {
       problems.push(name + ": NO pages included");
       rows.push({name, pages: 0, range: "", note});
@@ -5601,6 +5603,14 @@ async function combine(zipData, rosterText, opts, progress) {
       if (i === start) stampPage(pages[i], "Name: " + label, font, 14);
       else stampPage(pages[i], label + "  p" + (i - start + 1) + "/" + added, font);
     marks.push({title: name, page: start});
+    // The page map: who owns which pages. It travels inside the PDF, so a name-covering
+    // tool can sort the pages without guessing.
+    const plainName = cleanStudentName(folder, true);
+    const comma = (plainName.match(/,/g) || []).length === 1 ? plainName.split(",").map(s => s.trim()) : null;
+    const lastStamp = label + "  p" + added + "/" + added;
+    pageMap.push({n: cleanStudentName(folder, false), g: comma ? comma[1] : "", l: comma ? comma[0] : "",
+                  s: start + 1, c: added, f: fileCount,
+                  b: [Math.ceil(font.widthOfTextAtSize("Name: " + label, 14)), Math.ceil(font.widthOfTextAtSize(lastStamp, 9))]});
     rows.push({name, pages: added, range: "p" + (start + 1) + "-" + (start + added), note});
   }
 
@@ -5611,6 +5621,8 @@ async function combine(zipData, rosterText, opts, progress) {
   const total = out.getPageCount();
   if (!total) throw new Error("No PDFs or images found in that download.");
   addBookmarks(out, marks);
+  out.setSubject(PAGE_MAP_MARK);
+  out.setKeywords([JSON.stringify(pageMap)]);
   progress && progress("Saving PDF...");
   const pdf = await out.save();
   return {pdf, rows, problems, total, students: order.length};

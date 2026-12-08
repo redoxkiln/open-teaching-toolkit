@@ -32,9 +32,11 @@ What to know:
 - It expects one folder per student, named like "Last, First - something". If there are
   "Revision 1", "Revision 2" folders inside, it uses the latest revision unless you tick the box to include every revision.
 - The first page of each student's work gets a line that reads "Name: First Last", taken from the
-  folder name. Later pages get the name and a page count in small type. This lets the
-  [Student Privacy Redactor](https://github.com/redoxkiln/student-privacy-redactor) find where
-  each student starts and cover the names.
+  folder name. Later pages get the name and a page count in small type.
+- The combined PDF also carries a hidden page map: a list of who owns which pages. The
+  [Student Privacy Redactor](https://github.com/redoxkiln/student-privacy-redactor) follows that
+  map, so every student gets one clean copy with no guessing, and you do not need a class list
+  there.
 - The name sits on a small white box in the top-left corner. It covers anything written in that
   exact spot.
 - PDFs and photos (JPG, PNG, GIF, BMP, WebP) go in. Word files, HEIC photos and locked or damaged
