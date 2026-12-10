@@ -1,0 +1,17 @@
+sim-lesson-maker
+Copyright 2026 Andrew Irvine
+
+Andrew Irvine's own work in this repository (the text, prompts, code and designs
+he wrote) is licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA
+4.0). The full license is in LICENSE. In short: you may use, share and adapt it
+if you credit Andrew Irvine, you may not use it for commercial purposes such as
+selling it, and you must share any adapted version under the same license.
+
+This license covers only Andrew Irvine's own work. This skill contains no
+third-party code.
+
+The folder layout and SKILL.md format of this skill follow the pattern used in
+anthropics/k12-teacher-skills (https://github.com/anthropics/k12-teacher-skills),
+which is also licensed under Apache-2.0. No text from that project is copied
+here. That project's authors have not reviewed or endorsed this skill.
